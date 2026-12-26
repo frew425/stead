@@ -1,0 +1,11 @@
+{
+  // Cloudflare settings for Stead. The game files are copied to a folder called "site" and served;
+  // worker.js answers everything under /api/ and keeps the saves.
+  "name": "stead",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "build": { "command": "rm -rf site && mkdir site && cp *.html *.css *.js *.json *.png site/ && rm -f site/worker.js" },
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "HOME", "class_name": "Homestead" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Homestead"] }]
+}
