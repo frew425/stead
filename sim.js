@@ -1,5 +1,5 @@
 // Stead: the rules. No drawing in here. Nothing wilts, spoils, gets sick, goes hungry or leaves.
-import { ITEMS,CROPS,ANIMALS,RECIPES,THINGS,LAND,landPrice,landNeed,TRAIT,MAXLV,SPEED,QUEUE,HOLD,BED,MARKET,PANTRY,UPNEED,UPCOST,CHAPTERS,HELPER_COST,HELPER_NAMES,LOOK,FOLK,LATER,levelAt,MAX_LVL,NX,NZ,PS,HALF,COLS,px,pz,parcelAt,parcelOf,river,riverX,RIVERLAND,VERSION } from './data.js';
+import { WILD,ITEMS,CROPS,ANIMALS,RECIPES,THINGS,LAND,landPrice,landNeed,TRAIT,MAXLV,SPEED,QUEUE,HOLD,BED,MARKET,PANTRY,UPNEED,UPCOST,CHAPTERS,HELPER_COST,HELPER_NAMES,LOOK,FOLK,LATER,levelAt,MAX_LVL,NX,NZ,PS,HALF,COLS,px,pz,parcelAt,parcelOf,river,riverX,RIVERLAND,VERSION } from './data.js';
 export { river,parcelOf,px,pz }; export let S; export const on={};          // on.xxx = things the screen wants to hear about
 const say=(k,...a)=>on[k]&&on[k](...a), rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0], ri=(a,b)=>Math.floor(rnd(a,b+1));
 function rng(seed){ let s=(seed*2654435761)>>>0||1; return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296 } }
@@ -15,7 +15,7 @@ export function wild(){ const out=[]; const special={6:['apple','apple','apple',
 
 // ------------------------------------------------ a new homestead
 export const rndLook=()=>({skin:pick(LOOK.skin),hair:pick(LOOK.hair),style:pick(LOOK.style),dress:pick(LOOK.dress),hat:pick(LOOK.hat)});
-export function fresh(name){ S={v:VERSION,hid:Math.random().toString(36).slice(2,10)+Date.now().toString(36),ed:0,name:name||'Heather Hollow',at:Date.now(),coins:60,xp:0,lvl:1,land:[12],objs:[],an:[],he:[],you:{skin:LOOK.skin[0],hair:LOOK.hair[1],style:'braid',dress:LOOK.dress[1],hat:'crown'},inv:{wildflower:2},notes:[],todo:[],next:1,water:16,mk:{},orders:[],fair:{n:0,got:{}},st:{},ch:0,clock:9,rain:{left:0,wait:420},finds:[],findT:12,opts:{music:.7,nature:.7,time:'flow',free:false,hint:true},seen:{}};
+export function fresh(name){ S={v:VERSION,hid:Math.random().toString(36).slice(2,10)+Date.now().toString(36),ed:0,name:name||'Heather Hollow',at:Date.now(),coins:60,xp:0,lvl:1,land:[12],objs:[],an:[],he:[],you:{skin:LOOK.skin[0],hair:LOOK.hair[1],style:'braid',dress:LOOK.dress[1],hat:'crown'},inv:{wildflower:2},notes:[],todo:[],next:1,water:16,mk:{},orders:[],fair:{n:0,got:{}},st:{},ch:0,wild:{seen:{},cud:{}},clock:9,rain:{left:0,wait:420},finds:[],findT:12,opts:{music:.7,nature:.7,time:'flow',free:false,hint:true},seen:{}};
   const a=(k,x,z,r=0,c,c2,more)=>{ const d=THINGS[k],o={id:S.next++,k,x,z,r,...more}; if(d.cols[0]) o.c=c||d.cols[0][1][0]; if(d.cols[1]) o.c2=c2||d.cols[1][1][0]; S.objs.push(o); return o };
   const home=a('cottage',20,20); a('stall',24,20,0,'clay'); const coop=a('coop',28,20,0,'clay','linen');
   a('bed',20,25,0,'wood',0,{crop:'carrot',g:1}); a('bed',23,25,0,'wood',0,{crop:'potato',g:.55,wet:1}); a('spring',28,28).n=10;
@@ -26,7 +26,7 @@ function addAnimal(k,home,c,n){ const d=ANIMALS[k],used=new Set(S.an.map(a=>a.na
 export function adopt(o){ // read a saved homestead, forgiving anything odd
   if(!o||!Array.isArray(o.objs)||!Array.isArray(o.land)) throw new Error('not a homestead'); const f=fresh(); S={...f,...o,opts:{...f.opts,...o.opts},rain:{...f.rain,...o.rain},inv:{...o.inv},you:{...f.you,...o.you},v:VERSION};
   S.objs=S.objs.filter(x=>x&&THINGS[x.k]); S.an=(S.an||[]).filter(a=>a&&ANIMALS[a.k]); S.he=S.he||[]; S.coins=Math.max(0,Math.round(+S.coins||0)); for(const k in S.inv) if(!ITEMS[k]||!(S.inv[k]>0)) delete S.inv[k]; S.objs.forEach(x=>{ if(x.crop&&!CROPS[x.crop]) x.crop=null; if(x.q) x.q=x.q.filter(q=>RECIPES[q.r]) }); S.notes=(S.notes||[]).filter(n=>Object.keys(n.want||{}).every(i=>ITEMS[i])); S.finds=(S.finds||[]).filter(f=>ITEMS[f.k]); S.next=Math.max(S.next||1,...[...S.objs,...S.an,...S.he].map(x=>(x.id||0)+1));
-  if(!(o.v>=3)) grow(); for(const x of S.objs){ if(x.lv) x.lv=Math.max(1,Math.min(maxLv(x.k),x.lv|0)); if(THINGS[x.k].mark) x.got=x.got||{} } S.orders=(S.orders||[]).filter(n=>n&&n.want&&Object.keys(n.want).every(i=>ITEMS[i])); if(!Number.isFinite(S.water)) S.water=0;
+  S.wild={seen:{...(o.wild&&o.wild.seen)},cud:{...(o.wild&&o.wild.cud)}}; if(!(o.v>=3)) grow(); for(const x of S.objs){ if(x.lv) x.lv=Math.max(1,Math.min(maxLv(x.k),x.lv|0)); if(THINGS[x.k].mark) x.got=x.got||{} } S.orders=(S.orders||[]).filter(n=>n&&n.want&&Object.keys(n.want).every(i=>ITEMS[i])); if(!Number.isFinite(S.water)) S.water=0;
   occupy(); survey(); fillNotes(); fillTodo(); return S }
 // a homestead from before buildings had levels: everyone keeps their place, and there is something to start building with
 function grow(){ S.xp=Math.max(S.xp,levelAt(S.lvl)); S.todo=[]; S.old=1; for(const o of S.objs){ const h=THINGS[o.k].homes; if(h){ const n=S.an.filter(a=>a.home===o.id).length; o.lv=Math.min(5,Math.max(1,h.findIndex(q=>q>=n)+1||5)) } } for(const [k,n] of Object.entries({log:20,stone:20,plank:20,brick:8})) S.inv[k]=(S.inv[k]||0)+n; S.water=20;
@@ -193,6 +193,12 @@ export function tick(dt){ const wasRain=S.rain.left>0; for(const k in SIP) SIP[k
   if(wasRain){ S.rain.left-=dt; if(S.rain.left<=0) S.rain.wait=rnd(420,800) } else if((S.rain.wait-=dt)<=0){ S.rain.left=rnd(45,80); beds().forEach(o=>{ if(o.crop) o.wet=1 }) }
   if((S.findT-=dt)<=0){ S.findT=rnd(14,30); if(S.finds.length<6) for(let i=0;i<30;i++){ const p=pick(S.land),x=px(p)*PS+ri(0,9),z=pz(p)*PS+ri(0,9); if(!at(x,z)&&!river(x,z)&&!S.finds.some(f=>f.x===x&&f.z===z)){ S.finds.push({x,z,k:pick(FINDS)}); say('find'); break } } } }
 const homes=new Map(); let homesOf=null; function homeOf(a){ if(homesOf!==S.objs||!homes.has(a.home)||!S.objs.includes(homes.get(a.home))){ homes.clear(); homesOf=S.objs; S.objs.forEach(o=>THINGS[o.k].homes&&homes.set(o.id,o)) } return homes.get(a.home) }
+// ------------------------------------------------ wild visitors: who has been seen, and who has been cuddled
+export const canCome=k=>WILD[k].g!=='water'||byRiver();
+export const sight=k=>{ if(S.wild.seen[k]) return false; S.wild.seen[k]=1; xp(3); return true };
+export function cuddle(k){ const c=S.wild.cud,first=!c[k]; S.wild.seen[k]=1; c[k]=(c[k]||0)+1; bump('wild'); if(first){ S.coins+=20+Math.round(120/WILD[k].w); xp(15) } else xp(1); return first }
+// who comes by next: anyone whose time of day it is, the common ones more often, and new faces a little sooner
+export function whoNext(here,n){ const L=Object.keys(WILD).filter(k=>!here.includes(k)&&canCome(k)&&k!=='otter'&&(!WILD[k].when||(WILD[k].when==='night')===n)), W=L.map(k=>WILD[k].w*(S.wild.cud[k]?1:2.2)); let r=Math.random()*W.reduce((a,b)=>a+b,0); for(let i=0;i<L.length;i++) if((r-=W[i])<=0) return L[i]; return L[0] }
 export function find(f){ S.finds.splice(S.finds.indexOf(f),1); gain(f.k); xp(1); bump('find') }
 export function away(sec){ // while the page was closed: everything keeps growing, helpers potter about for a while
   const before={...S.inv},c=S.coins,quiet={...on}; for(const k in on) if(k!=='level') delete on[k]; const E=Math.min(sec,8*3600),HE=Math.min(sec,2400); let t=0; const st=Math.max(5,E/3000),acc=S.he.map(()=>0); while(t<E){ tick(st); t+=st; if(t<HE) S.he.forEach((h,i)=>{ acc[i]+=st; const need=h.role==='forage'?45:14; while(acc[i]>=need){ acc[i]-=need; const j=job(h); if(j) work(h,j) } }) } for(const h of S.he) for(let i=0;i<40;i++){ const j=job(h); if(!j||j.slow||j.t==='sell'||(j.t==='make'&&i>8)) break; work(h,j) } // they finish up, so she comes home to a tidy place

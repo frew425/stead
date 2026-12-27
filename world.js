@@ -184,7 +184,7 @@ const parts=new Map(); const pushPart=(g,m)=>{ let b=parts.get(g); if(!b){ b=new
 const G=new T.Matrix4(),A=new T.Matrix4(),X=new T.Matrix4(); const rotAt=(p,rx,ry=0,rz=0,s=1)=>A.compose(P3.set(p[0],p[1],p[2]),Q.setFromEuler(EU.set(rx,ry,rz,'YXZ')),S3.set(s,s,s));
 export function drawActors(list){
   for(const b of parts.values()) b.begin();
-  for(const a of list){ if(a.hidden||!inView(a.x,a.z)) continue; const y=(a.wild?WL:standY(a.x,a.z))+(a.up||0), sc=a.size||1, mv=a.mv||0, ph=a.ph||0;
+  for(const a of list){ if(a.hidden||!inView(a.x,a.z)) continue; const y=(a.wild||a.wet?WL:standY(a.x,a.z))+(a.up||0), sc=a.size||1, mv=a.mv||0, ph=a.ph||0;
     if(a.kind==='person'){ const g=person(a.look), bob=Math.abs(Math.sin(ph))*.03*mv, w=a.work||0, sit=a.sit?1:0;
       G.compose(P3.set(a.x,y+bob-(sit*.2),a.z),Q.setFromEuler(EU.set(w*.22,a.dir,Math.sin(ph)*.03*mv,'YXZ')),S3.set(sc,sc,sc));
       pushPart(g.body,G); pushPart(g.head,X.multiplyMatrices(G,rotAt([0,.89,0],Math.sin(nowT*.7+a.seed)*.05+w*.15,Math.sin(nowT*.4+a.seed*3)*.22*(1-mv))));
@@ -197,6 +197,7 @@ export function drawActors(list){
     rotAt([g.head.p[0],g.head.p[1]-sl*.02,g.head.p[2]+hr],gz*(.75+.08*Math.sin(nowT*5+a.seed))+sl*.45+Math.sin(ph*2)*.04*mv,Math.sin(nowT*.5+a.seed*2)*.3*(1-gz)*(1-sl)*(1-mv),sl*.12); const Hm=X.multiplyMatrices(G,A).clone(); pushPart(g.head.g,Hm);
     if(a.crown){ pushPart(crownGeo(),X.multiplyMatrices(Hm,rotAt([g.top[0],g.top[1],g.top[2]],-.12,0,0,g.top[3]/.2))) }
     g.legs.forEach((p,i)=>pushPart(g.leg.g,X.multiplyMatrices(G,rotAt(p,Math.sin(ph+(i===0||i===3?0:Math.PI))*.55*mv-sl*1.35*(i<2?1:-1)))));
+    if(g.wings&&(g.show||a.fl)) for(const q of [1,-1]) pushPart(g.wings.g,X.multiplyMatrices(G,rotAt([g.wings.p[0]*q,g.wings.p[1],g.wings.p[2]],0,q>0?0:Math.PI,a.fl?Math.sin(nowT*g.fs+a.seed)*.75+.1:.35+.3*Math.sin(nowT*2+a.seed))));
     if(g.tail) pushPart(g.tail.g,X.multiplyMatrices(G,rotAt(g.tail.p,0,g.wag?Math.sin(nowT*(9+hp*8))*.55*(1-sl):Math.sin(nowT*1.3+a.seed)*.25,Math.sin(nowT*1.1+a.seed)*.12)));
   }
   for(const b of parts.values()) b.end();
@@ -259,7 +260,7 @@ export const night=()=>U.uNight.value;
 let ir,is,ic,im; const pics=new Map();
 function studio(){ const c=document.createElement('canvas'); c.width=c.height=176; ir=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true}); ir.setSize(176,176,false); is=new T.Scene(); const s=new T.DirectionalLight('#fff4e0',2.7); s.position.set(-2.2,3.4,3); is.add(s,new T.HemisphereLight('#eaf1fb','#b9b48c',1.95)); ic=new T.OrthographicCamera(-1,1,1,-1,.1,50); im=new T.MeshLambertMaterial({vertexColors:true}) }
 function shoot(add,yaw=.5,pitch=.42,crop){ if(!ir) studio(); const g=new T.Group(); add((geo,p,r,s)=>{ const m=new T.Mesh(geo,im); if(p) m.position.set(...p); if(r) m.rotation.set(...r,'YXZ'); if(s) m.scale.setScalar(s); g.add(m) }); is.add(g); g.updateMatrixWorld(true); const bx=new T.Box3().setFromObject(g); if(crop) bx.min.y=lerp(bx.min.y,bx.max.y,crop); const c=bx.getCenter(new T.Vector3()); ic.position.set(c.x+Math.sin(yaw)*Math.cos(pitch)*12,c.y+Math.sin(pitch)*12,c.z+Math.cos(yaw)*Math.cos(pitch)*12); ic.lookAt(c); ic.updateMatrixWorld(); const v=new T.Vector3(); let e=0; for(let i=0;i<8;i++){ v.set(i&1?bx.max.x:bx.min.x,i&2?bx.max.y:bx.min.y,i&4?bx.max.z:bx.min.z).applyMatrix4(ic.matrixWorldInverse); e=Math.max(e,Math.abs(v.x),Math.abs(v.y)) } e*=.97; ic.left=ic.bottom=-e; ic.right=ic.top=e; ic.updateProjectionMatrix(); ir.render(is,ic); is.remove(g); return ir.domElement.toDataURL() }
-const beastPose=(add,k,c,crown)=>{ const g=beast(k,c); add(g.body.g); add(g.head.g,g.head.p); g.legs.forEach(p=>add(g.leg.g,p)); if(g.tail) add(g.tail.g,g.tail.p); if(crown){ const t=g.top; add(crownGeo(),[g.head.p[0]+t[0],g.head.p[1]+t[1],g.head.p[2]+t[2]],[-.12,0,0],t[3]/.2) } };
+const beastPose=(add,k,c,crown)=>{ const g=beast(k,c); add(g.body.g); add(g.head.g,g.head.p); g.legs.forEach(p=>add(g.leg.g,p)); if(g.tail) add(g.tail.g,g.tail.p); if(g.wings&&g.show) for(const q of [1,-1]) add(g.wings.g,[g.wings.p[0]*q,g.wings.p[1],g.wings.p[2]],[0,q>0?0:Math.PI,.45]); if(crown){ const t=g.top; add(crownGeo(),[g.head.p[0]+t[0],g.head.p[1]+t[1],g.head.p[2]+t[2]],[-.12,0,0],t[3]/.2) } };
 const personPose=(add,l)=>{ const g=person(l); add(g.body); add(g.head,[0,.89,0]); [0,1].forEach(i=>{ add(g.arm,g.arms[i],[0,0,i?.2:-.2]); add(g.leg,g.legs[i]) }) };
 export function pic(id){ let u=pics.get(id); if(u) return u; const [t,a,b,c,d]=id.split(':'), T1=THINGS[a]||{}, L=d?+d:T1.mark?3:T1.up?1:undefined;
   if(t==='item') u=shoot(add=>add(itemGeo(a)),.45,.45); else if(t==='obj') u=shoot(add=>{ add(objGeo(a,b||undefined,c||undefined,T1.fence?10:a==='apple'?1:0,L)); if(a==='wheel') add(objGeo('wheelturn'),[.98,.16,0]); if(a==='carousel') add(objGeo('carouseltop',b)); if(a==='balloon') add(objGeo('balloontop',b,c),[0,.1,0]); if(a==='windmill') add(objGeo('sails',c),[0,2.55,.62],[0,0,.4]); if(a==='watermill') add(objGeo('millwheel'),[.95,.12,0]); if(a==='bed') add(cropGeo('lavender',2)); if(a==='firepit') add(objGeo('flame'),[0,.05,0]) },.55,.5);

@@ -11,7 +11,7 @@ export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HA
 export const VERSION=3;                                                                             // raise when a save holds things an older game would not understand
 
 // ---- shown once after an update
-export const NEWS = { id:'bigger', t:'A bigger Stead', l:'Nearly every building can now be upgraded. Timber, stone, clay, sand and iron become the planks, bricks, glass and ironwork you need. Water and power keep it all going, and four great landmarks are waiting to be built.', p:['item:plank','item:brick','item:glass','item:gear','obj:sawmill:turf:','obj:wheel::','obj:glasshouse::'] };
+export const NEWS = { id:'wild', t:'Wild visitors', l:'All sorts of wild animals now stop by, on land, in the river and in the air. Tap one to give it a cuddle, and it joins your field guide. After that you can call it back whenever you like. Tap the paw to see who is about.', p:['beast:fox:#d9702f:','beast:bear:#7a5237:','beast:owl:#a8835c:','beast:frog:#79b04a:','beast:deer:#b5804f:','obj:patch::'] };
 
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
@@ -83,7 +83,7 @@ export const THINGS = {
   well:{n:'Stone well',cat:'power',w:1,d:1,h:1.6,cost:90,lvl:3,up:'water',flow:[5,9,15,24,36],pw:[0,0,1,2,3],need:{stone:10,plank:4},cols:[['Roof',roofs]],t:'Fills your water store by itself, and waters the beds around it.'},
   hive:{n:'Beehive',cat:'garden',w:1,d:1,h:1,cost:70,lvl:2,gives:'honey',every:200,up:'give',need:{plank:2},cols:[['Hive',['thatch','white','sky','rose','sage']]],t:'Bees make honey from your wildflowers.'},
   apple:{n:'Apple tree',cat:'garden',w:1,d:1,h:2.4,cost:45,lvl:2,gives:'apple',every:180,y:2,cols:[],t:'Apples ripen again and again.'},
-  scarecrow:{n:'Friendly scarecrow',cat:'garden',w:1,d:1,h:1.4,cost:25,lvl:1,cols:[['Shirt',cloth]],t:'The crows just come to visit him.'},
+  patch:{n:'Wildflower patch',cat:'garden',w:1,d:1,h:.6,cost:25,lvl:1,gives:'wildflower',every:110,cols:[],t:'Wildflowers you can pick again and again.'}, scarecrow:{n:'Friendly scarecrow',cat:'garden',w:1,d:1,h:1.4,cost:25,lvl:1,cols:[['Shirt',cloth]],t:'The crows just come to visit him.'},
   barrow:{n:'Flower barrow',cat:'garden',w:1,d:1,h:.8,cost:22,lvl:2,cols:[['Barrow',cloth]]},
   // homes for animals
   coop:{n:'Hen house',cat:'animals',w:2,d:2,h:1.6,cost:60,lvl:1,homes:[2,3,4,6,8],up:'home',need:{log:4},cols:[['Roof',roofs],['Walls',['linen','wood','rose','sage','sky','mustard']]],t:'A home for hens.'},
@@ -183,6 +183,18 @@ export const THINGS = {
   drystone:{n:'Dry-stone wall',cat:'paths',w:1,d:1,h:.6,cost:3,lvl:3,quick:1,fence:1,cols:[]},
   gate:{n:'Garden gate',cat:'paths',w:1,d:1,h:.8,cost:6,lvl:1,quick:1,fence:1,gate:1,cols:[['Wood',woods]]}
 };
+// ---- wild visitors. They come and go as they please, every one of them gentle here. Nobody in Stead ever chases or hurts anybody.
+// g: where they live. w: how often they come. when: day, night, or any time. coat: their color
+export const WILD={
+  squirrel:{n:'Red squirrel',g:'land',w:10,coat:'ginger',t:'Hides acorns, then forgets where. That is how half the oaks got here.'}, hare:{n:'Mountain hare',g:'land',w:10,coat:'#b39a7c',t:'Turns white in winter, and is very proud of it.'}, hedgehog:{n:'Hedgehog',g:'land',w:9,when:'night',coat:'#6b523e',t:'Prickly on top and very soft underneath.'}, deer:{n:'Deer',g:'land',w:8,coat:'#b5804f',t:'Steps so quietly you only notice when she is beside you.'},
+  raccoon:{n:'Raccoon',g:'land',w:6,when:'night',coat:'#8d8a86',t:'Washes everything twice, including things that were clean.'}, fox:{n:'Fox',g:'land',w:7,coat:'#d9702f',t:'The hens asked him to tea. He brought his own cup.'}, badger:{n:'Badger',g:'land',w:5,when:'night',coat:'#8a8782',t:'Keeps the tidiest house in the hills.'}, moose:{n:'Moose',g:'land',w:4,coat:'#6e4f3a',t:'Much too big for the gate, and very sorry about it.'},
+  lynx:{n:'Lynx',g:'land',w:3,when:'night',coat:'#c9a67c',t:'Big fluffy feet, for walking on snow without a sound.'}, cougar:{n:'Mountain lion',g:'land',w:2,coat:'#c99a68',t:'Purrs just like a house cat, only the windows rattle.'}, wolf:{n:'Wolf',g:'land',w:2,when:'night',coat:'#8f9296',t:'Sings to the moon, and knows all the verses.'}, bear:{n:'Brown bear',g:'land',w:2,coat:'#7a5237',t:'Came for the honey. Stayed for the hug.'},
+  frog:{n:'Frog',g:'water',w:10,shore:1,coat:'#79b04a',t:'Says the same thing all evening, and means it every time.'}, turtle:{n:'Painted turtle',g:'water',w:8,shore:1,coat:'#6b8a4a',t:'Never late, because he never says when he is coming.'}, trout:{n:'Rainbow trout',g:'water',w:8,coat:'#8fa58c',t:'Tickles are welcome. Hooks are not a thing here.'}, otter:{n:'Otter',g:'water',w:5,coat:'cocoa',t:'Holds hands while napping so nobody drifts away.'}, goose:{n:'Goose',g:'water',w:8,coat:'x',t:'Honks to say hello. Also to say everything else.'},
+  beaver:{n:'Beaver',g:'water',w:5,coat:'#7a5238',t:'Would like a word about your bridge. It is a compliment.'}, heron:{n:'Heron',g:'water',w:5,shore:1,coat:'x',t:'Stands on one leg because two seemed showy.'}, swan:{n:'Swan',g:'water',w:4,coat:'x',t:'All calm on top, all paddling underneath.'}, seal:{n:'River seal',g:'water',w:2,coat:'#8d98a0',t:'Took a wrong turn at the sea and liked it here better.'}, alligator:{n:'Alligator',g:'water',w:1,coat:'#6d8a4e',t:'A very long way from home. That smile is a real one.'},
+  robin:{n:'Robin',g:'air',w:10,coat:'x',t:'Thinks every bit of digging is a favor to him.'}, bluebird:{n:'Mountain bluebird',g:'air',w:9,coat:'x',t:'A little piece of sky that fell off and sings.'}, butterfly2:{n:'Butterfly',g:'air',w:9,hover:1,coat:'#e8883c',t:'Weighs about as much as a good idea.'}, hummingbird:{n:'Hummingbird',g:'air',w:6,hover:1,coat:'x',t:'Can fly backward, and does it mostly to show off.'}, woodpecker:{n:'Woodpecker',g:'air',w:6,coat:'x',t:'Always knocks first.'},
+  raven:{n:'Raven',g:'air',w:6,coat:'x',t:'Remembers every kind face. He will remember yours.'}, kingfisher:{n:'Kingfisher',g:'air',w:5,coat:'x',t:'One blue flash and he is gone. Unless there are cuddles.'}, bat:{n:'Little brown bat',g:'air',w:6,when:'night',hover:1,coat:'#7a5a48',t:'Hears your smile before she sees it.'}, owl:{n:'Owl',g:'air',w:4,when:'night',coat:'#a8835c',t:'Asks who, and really does want to know.'}, eagle:{n:'Eagle',g:'air',w:2,coat:'#5e4634',t:'Can see your cottage from the next valley. She checks on it.'}
+};
+export const WILDG=[['land','Land'],['water','Water'],['air','Air']];
 export const CATS = [['garden','Garden'],['animals','Animals'],['works','Materials'],['build','Buildings'],['power','Water and power'],['land','New land'],['marks','Landmarks'],['nature','Nature'],['cozy','Cozy'],['river','River'],['paths','Paths and fences']];
 
 // ---- the land: 5 x 5 meadows, 10 tiles each. You begin in the middle one.
@@ -280,7 +292,7 @@ export const CHAPTERS=[
 export const LATER = [
   {n:'Pick {c} beds of crops',k:'pick',c:[4,8],r:35}, {n:'Cuddle {c} animals',k:'pet',c:[3,6],r:30}, {n:'Water {c} beds',k:'water',c:[3,6],r:25}, {n:'Gather {c} gifts from your animals and trees',k:'gather',c:[5,10],r:35},
   {n:'Make {c} things in the workshops',k:'make',c:[2,4],r:50}, {n:'Place {c} new things',k:'place',c:[3,6],r:30}, {n:'Find {c} treasures in the grass',k:'find',c:[3,5],r:30}, {n:'Send {c} neighbors what they asked for',k:'note',c:[1,3],r:50},
-  {n:'Sit a while and watch the hills',k:'sit',c:[1,1],r:25}, {n:'Welcome a new animal',k:'animal',c:[1,1],r:50}, {n:'Give an animal a flower crown',k:'crown',c:[1,1],r:30}, {n:'Upgrade a building',k:'upgrade',c:[1,1],r:80}
+  {n:'Sit a while and watch the hills',k:'sit',c:[1,1],r:25}, {n:'Welcome a new animal',k:'animal',c:[1,1],r:50}, {n:'Give an animal a flower crown',k:'crown',c:[1,1],r:30}, {n:'Upgrade a building',k:'upgrade',c:[1,1],r:80}, {n:'Cuddle a wild visitor',k:'wild',c:[1,1],r:60}
 ];
 export const levelAt = l => l<=1?0:Math.round(30*(l-1)+20*(l-1)*(l-1)+2.2*Math.pow(l-1,3)); // xp needed to reach level l
 export const MAX_LVL = 40;
