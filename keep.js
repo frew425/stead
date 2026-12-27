@@ -52,6 +52,8 @@ export async function signin(label,pass,code){ const r=await api('POST',code!=nu
 export const accept=(o,rev)=>{ me.ed=o.ed||0; me.at=Date.now(); remember() };
 export async function password(pass){ const r=await api('POST','password',{key:await secret(me.label,pass)}); return r.ok?{ok:1}:{error:why(r)} }
 export async function signout(){ if(dirty()) await push(); await api('POST','signout',{}); me=null; trouble=''; remember() }
+// she has chosen which homestead to play from here on (a new one, or an earlier day): line up with the cloud first, so that choice is the one that stays. Whatever the cloud held is kept.
+export async function claim(){ if(!me) return; const r=await api('GET','save?since='+me.rev,null,{ms:6000}); if(me&&r.status===200&&r.rev){ if(r.save) await setAside(r.save); me.rev=r.rev; remember() } }
 export async function shelve(json){ await setAside(json); if(me) await api('POST','shelve',{save:json}) }
 export async function days(){ let L=[]; if(me){ const r=await api('GET','days'); if(r.days) L=r.days.map(d=>({...d,id:'c|'+d.id})) } if(!L.length) L=await localDays(); return L.sort((a,b)=>b.at-a.at) }
 export async function day(id){ if(id[0]==='l') return parse(await take(id.slice(2))); const r=await api('GET','days/'+id.slice(2)); return parse(r.save) }
