@@ -265,7 +265,7 @@ export const FOLK = [
 export const CHAPTERS=[
   {n:'A patch of your own',g:[{t:'Pick a bed of crops',s:'pick',c:2},{t:'Gather eggs',s:'gather',c:3},{t:'Sell something at the stall',s:'sell',c:1},{t:'Carry water from the spring',s:'carry',c:1}],r:60,i:{log:8}},
   {n:'Axe and saw',g:[{t:'Build a woodcutter',h:'woodlot',c:1},{t:'Build a sawmill',h:'sawmill',c:1},{t:'Saw planks',m:'plank',c:4},{t:'Send a neighbor what they asked for',s:'note',c:1}],r:90,i:{plank:6,stone:4}},
-  {n:'Room to grow',g:[{t:'Open a new meadow',n:'land',c:2},{t:'Build a rain barrel',h:'barrel',c:1},{t:'Have 4 animals',n:'an',c:4},{t:'Plant 4 garden beds',h:'bed',c:4}],r:110,i:{stone:10}},
+  {n:'Room to grow',g:[{t:'Open a new meadow',n:'land',c:2},{t:'Build a rain barrel',h:'barrel',c:1},{t:'Have 4 animals',n:'an',c:4},{t:'Have 4 garden beds',h:'bed',c:4}],r:110,i:{stone:10}},
   {n:'Stone and smoke',g:[{t:'Open a quarry',h:'quarry',c:1},{t:'Build a bakehouse',h:'bakehouse',c:1},{t:'Bake something',s:'bake',c:2},{t:'Upgrade your cottage to level 2',l:'cottage',c:2}],r:160,i:{plank:10}},
   {n:'Many hands',g:[{t:'Build a home for a helper',n:'beds',c:1},{t:'Invite a helper',n:'he',c:1},{t:'Dig a well',h:'well',c:1},{t:'Upgrade the market to level 2',l:'stall',c:2}],r:220,i:{stone:16,plank:8}},
   {n:'Red clay',g:[{t:'Dig a clay pit',h:'claypit',c:1},{t:'Build a kiln',h:'kiln',c:1},{t:'Fire bricks',m:'brick',c:12},{t:'Build a storehouse',h:'storehouse',c:1}],r:300,i:{brick:10}},
