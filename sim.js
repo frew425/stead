@@ -196,9 +196,11 @@ const homes=new Map(); let homesOf=null; function homeOf(a){ if(homesOf!==S.objs
 // ------------------------------------------------ wild visitors: who has been seen, and who has been cuddled
 export const canCome=k=>WILD[k].g!=='water'||byRiver();
 export const sight=k=>{ if(S.wild.seen[k]) return false; S.wild.seen[k]=1; xp(3); return true };
-export function cuddle(k){ const c=S.wild.cud,first=!c[k]; S.wild.seen[k]=1; c[k]=(c[k]||0)+1; bump('wild'); if(first){ S.coins+=20+Math.round(120/WILD[k].w); xp(15) } else xp(1); return first }
+export function cuddle(k){ const c=S.wild.cud,first=!c[k]; S.wild.seen[k]=1; c[k]=(c[k]||0)+1; bump('wild'); if(first){ S.coins+=20+Math.round(Math.min(400,150/WILD[k].w)); xp(15) } else xp(1); return first }
 // who comes by next: anyone whose time of day it is, the common ones more often, and new faces a little sooner
-export function whoNext(here,n){ const L=Object.keys(WILD).filter(k=>!here.includes(k)&&canCome(k)&&k!=='otter'&&(!WILD[k].when||(WILD[k].when==='night')===n)), W=L.map(k=>WILD[k].w*(S.wild.cud[k]?1:2.2)); let r=Math.random()*W.reduce((a,b)=>a+b,0); for(let i=0;i<L.length;i++) if((r-=W[i])<=0) return L[i]; return L[0] }
+// more land, more visitors, but never a crowd
+export const visitWait=()=>rnd(480,780)/(1+Math.min(1,S.land.length/30)), visitMax=()=>S.land.length<10?1:S.land.length<22?2:3;
+export function whoNext(here,n){ const L=Object.keys(WILD).filter(k=>!here.includes(k)&&canCome(k)&&k!=='otter'&&(!WILD[k].when||(WILD[k].when==='night')===n)), W=L.map(k=>WILD[k].w); let r=Math.random()*W.reduce((a,b)=>a+b,0); for(let i=0;i<L.length;i++) if((r-=W[i])<=0) return L[i]; return L[0] }
 export function find(f){ S.finds.splice(S.finds.indexOf(f),1); gain(f.k); xp(1); bump('find') }
 export function away(sec){ // while the page was closed: everything keeps growing, helpers potter about for a while
   const before={...S.inv},c=S.coins,quiet={...on}; for(const k in on) if(k!=='level') delete on[k]; const E=Math.min(sec,8*3600),HE=Math.min(sec,2400); let t=0; const st=Math.max(5,E/3000),acc=S.he.map(()=>0); while(t<E){ tick(st); t+=st; if(t<HE) S.he.forEach((h,i)=>{ acc[i]+=st; const need=h.role==='forage'?45:14; while(acc[i]>=need){ acc[i]-=need; const j=job(h); if(j) work(h,j) } }) } for(const h of S.he) for(let i=0;i<40;i++){ const j=job(h); if(!j||j.slow||j.t==='sell'||(j.t==='make'&&i>8)) break; work(h,j) } // they finish up, so she comes home to a tidy place
