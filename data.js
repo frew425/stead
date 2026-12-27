@@ -11,10 +11,10 @@ export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HA
 export const VERSION=3;                                                                             // raise when a save holds things an older game would not understand
 
 // ---- shown once after an update
-export const NEWS = { id:'helpers', t:'Helpers who really help', l:'Your helpers are much quicker now, and they listen to what you want done first.', f:[
-  ['icon:folk','Tell each one what comes first','Open Helpers and tap up to 3 things, in order. It works for gardeners, animal keepers, haulers, makers, stall keepers and wanderers.'],
-  ['obj:bed:wood::3','Choose what each bed grows','Tap a garden bed and pick a crop. Helpers will always plant it there.'],
-  ['item:egg','Quicker hands','They walk faster, go to the nearest job, and finish what is waiting even after dark.'],
+export const NEWS = { id:'helpers2', t:'Helpers who really help', l:'See how busy everyone is, and tell them what you want done first.', f:[
+  ['icon:folk','Who needs a hand?','Helpers now shows how full each job is, what it brings in, and how much one person can look after. One of each is plenty for a long while.'],
+  ['item:egg','Tell each one what comes first','Open Helpers and tap up to 3 things, in order. It works for gardeners, animal keepers, haulers, makers, stall keepers and wanderers.'],
+  ['item:carrot','Choose what each bed grows','Tap a garden bed and pick a crop. Helpers will always plant it there.'],
   ['icon:basket','No more Gather everything','That is what helpers are for. Until you have one for a job, tap the bubbles yourself.']] };
 
 export const PAL = {
