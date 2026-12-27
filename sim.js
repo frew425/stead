@@ -154,7 +154,7 @@ export const nextLand=()=>{ const o=new Set(),b=bridged(); S.land.forEach(p=>[[1
 export function openLand(p){ const c=landCost(),n=landWant(); if(S.coins<c||!enough(n)||!nextLand().includes(p)) return false; S.coins-=c; pay(n); S.land.push(p); wild().filter(w=>w.p===p).forEach(w=>{ const o={id:S.next++,k:w.k,x:w.x,z:w.z,r:w.r}; if(w.c) o.c=w.c; if(THINGS[w.k].gives){ o.n=1; o.t=60 } S.objs.push(o) }); occupy(); survey(); xp(15+S.land.length*2); say('land',p); bump('land'); return true }
 // how much there is to look after, and how much one helper keeps up with. These come from timing real helpers at work in the game:
 // quick crops mean more trips, slow ones hardly any, and one visit gathers everything close by.
-const HANDS={garden:40,animals:45,crew:36,maker:14}, bedWork=b=>{ const c=b.crop||b.only||b.last||'potato'; return Math.pow(150*bedPace(b)/CROPS[c].t,.6) };
+const HANDS={garden:22,animals:24,crew:14,maker:8}, bedWork=b=>{ const c=b.crop||b.only||b.last||'potato'; return Math.pow(150*bedPace(b)/CROPS[c].t,.6) };
 export function duty(r){ const n=S.he.filter(h=>h.role===r).length, cap=HANDS[r]; if(!cap) return null; let things=0,work=0,rate=0,wait=0; const full=new Set(), due=k=>{ if(room(k)>0) wait++; else full.add(k) };
   if(r==='garden') for(const b of beds()){ things++; work+=bedWork(b); const c=b.crop||b.only||b.last; if(c) rate+=bedYield(b)*60/(CROPS[c].t/1.7/bedPace(b)+4); if(b.crop&&b.g>=1) due(b.crop); else if(!b.crop) wait++ }
   if(r==='animals'){ for(const a of S.an){ const d=ANIMALS[a.k]; if(!d.gives) continue; things++; work++; rate+=60/d.every; if(a.n) due(d.gives) } for(const o of S.objs){ const d=THINGS[o.k]; if(!d.gives||d.raw||o.k==='spring') continue; things++; work+=.7; rate+=60*pace(o)/d.every; if(o.n) due(d.gives) } }
@@ -169,17 +169,20 @@ export function invite(){ if(bedsFree()<1||S.coins<helperCost()) return null; S.
 const wanted=k=>Math.max(0,...S.notes.map(n=>n.want[k]||0)), spare=r=>Object.entries(RECIPES[r].in).every(([i,n])=>has(i)-(ITEMS[i].mat?0:wanted(i))>=n)&&(plain()||S.water>=(RECIPES[r].w||0)+3);
 export const covered=r=>S.he.some(h=>h.role===r), roleOf=o=>o.k==='bed'?'garden':THINGS[o.k]&&THINGS[o.k].shop?'maker':THINGS[o.k]&&THINGS[o.k].raw?'crew':o.k==='spring'?'water':'animals'; // is someone already looking after this?
 const close=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<d;
-// one visit does the whole job: every bed close by is picked, planted again and watered. Helpers stop when the store is full of something; nothing spoils while it waits.
+// one visit sees to a few beds side by side, or a few animals: picked, planted again and watered. That is what makes a second pair of hands worth having.
+const REACH={beds:2,animals:2,trees:2};
+const few=(L,o,n)=>L.sort((a,b)=>Math.hypot(a.x-o.x,a.z-o.z)-Math.hypot(b.x-o.x,b.z-o.z)).slice(0,n);
+// Helpers stop when the store is full of something; nothing spoils while it waits.
 // what goes in a bed: what she chose for that bed, then what she asked this gardener for, then the same again, then whatever is running low
 const nextCrop=(b,h)=>{ const L=Object.keys(CROPS).filter(q=>CROPS[q].lvl<=S.lvl); if(b.only&&L.includes(b.only)) return b.only; const p=(h&&h.pri||[]).find(q=>L.includes(q)&&room(q)>=bedYield(b)); if(p) return p; if(b.last&&room(b.last)>=bedYield(b)*4) return b.last; return L.sort((a,c)=>has(a)-has(c))[0] };
-function tend(o,h){ let n=0,c=null; for(const b of beds()) if(b===o||close(b,o,7)){ if(b.crop&&b.g>=1&&room(b.crop)>0){ c=c||b.crop; n+=harvest(b,1); bump('pick') } if(!b.crop&&plant(b,nextCrop(b,h),1)) bump('plant'); if(water(b,1)) bump('water') } return n?[c,n]:null }
+function tend(o,h){ let n=0,c=null; for(const b of few(beds().filter(b=>b===o||close(b,o,4)&&(!b.crop||(b.g>=1?room(b.crop)>0:!b.wet))),o,REACH.beds)){ if(b.crop&&b.g>=1&&room(b.crop)>0){ c=c||b.crop; n+=harvest(b,1); bump('pick') } if(!b.crop&&plant(b,nextCrop(b,h),1)) bump('plant'); if(water(b,1)) bump('water') } return n?[c,n]:null }
 // what a helper can be asked to see to first, up to three things in order
 export const PRI=3;
 export function choices(r){ const u=new Set(), O=S.objs; if(r==='garden') Object.keys(CROPS).forEach(c=>CROPS[c].lvl<=S.lvl&&u.add(c)); if(r==='animals'){ S.an.forEach(a=>ANIMALS[a.k].gives&&u.add(ANIMALS[a.k].gives)); O.forEach(o=>{ const d=THINGS[o.k]; if(d.gives&&!d.raw&&o.k!=='spring') u.add(d.gives) }) } if(r==='crew') O.forEach(o=>THINGS[o.k].raw&&u.add(THINGS[o.k].gives)); if(r==='maker') O.forEach(o=>THINGS[o.k].shop&&u.add(o.k)); if(r==='market') Object.keys(ITEMS).forEach(k=>!ITEMS[k].mat&&(S.inv[k]||S.st['m:'+k])&&u.add(k)); if(r==='forage') new Set(FINDS).forEach(k=>u.add(k)); return [...u] }
 export function prefer(h,k){ const L=h.pri=h.pri||[]; const i=L.indexOf(k); if(i>=0) L.splice(i,1); else { if(L.length>=PRI) return false; L.push(k) } return true }
 const rank=(h,k)=>{ const i=(h.pri||[]).indexOf(k); return i<0?PRI:i };
-function round(a){ let n=0; for(const b of S.an) if(b.home===a.home&&b.n) n+=milk(b,1); if(n) bump('gather',n); return [ANIMALS[a.k].gives,n] }
-function orchard(o){ let n=0; for(const b of S.objs) if(b.k===o.k&&b.n&&close(b,o,8)) n+=collect(b,1); if(n&&!THINGS[o.k].raw&&o.k!=='spring') bump('gather',n); return [THINGS[o.k].gives,n] }
+function round(a){ let n=0; for(const b of [a,...S.an.filter(b=>b!==a&&b.home===a.home&&b.n)].slice(0,REACH.animals)) if(b.n) n+=milk(b,1); if(n) bump('gather',n); return [ANIMALS[a.k].gives,n] }
+function orchard(o){ let n=0; for(const b of few(S.objs.filter(b=>b.k===o.k&&b.n&&close(b,o,8)),o,o.k==='spring'?9:THINGS[o.k].raw?1:REACH.trees)) n+=collect(b,1); if(n&&!THINGS[o.k].raw&&o.k!=='spring') bump('gather',n); return [THINGS[o.k].gives,n] }
 // what a workshop should make next: whatever she starred, or else what is running low and what sells
 export function choose(o){ const R=Object.keys(RECIPES).filter(r=>RECIPES[r].at===o.k&&room(r)>0&&spare(r)); if(o.keep&&RECIPES[o.keep]&&RECIPES[o.keep].at===o.k) return R.includes(o.keep)?o.keep:null; const sc=r=>(has(r)<asked(r)?1.5:0)+(ITEMS[r].mat?(1-has(r)/(F.hold*.6))*(r==='gear'?1.2:1.5):(1-has(r)/(F.hold*.4))*(.5+ITEMS[r].sell/400)+(left(r)>has(r)?.25:0)+(has(r)<4&&used(r)?.6:0)); const b=R.sort((a,c)=>sc(c)-sc(a))[0]; return b&&sc(b)>.02?b:null }
 const used=k=>S.objs.some(o=>THINGS[o.k].shop&&Object.keys(RECIPES).some(r=>RECIPES[r].at===o.k&&RECIPES[r].in[k]));

@@ -12,10 +12,10 @@ export const VERSION=3;                                                         
 
 // ---- shown once after an update
 export const NEWS = { id:'helpers2', t:'Helpers who really help', l:'See how busy everyone is, and tell them what you want done first.', f:[
-  ['icon:folk','Who needs a hand?','Helpers now shows how full each job is, what it brings in, and how much one person can look after. One of each is plenty for a long while.'],
+  ['icon:folk','Who needs a hand?','Helpers now shows how full each job is, what it brings in, and how much one person can look after. One of each is plenty to begin with.'],
   ['item:egg','Tell each one what comes first','Open Helpers and tap up to 3 things, in order. It works for gardeners, animal keepers, haulers, makers, stall keepers and wanderers.'],
   ['item:carrot','Choose what each bed grows','Tap a garden bed and pick a crop. Helpers will always plant it there.'],
-  ['icon:basket','No more Gather everything','That is what helpers are for. Until you have one for a job, tap the bubbles yourself.']] };
+  ['icon:basket','No more Gather everything','That is what helpers are for. Bubbles stay away while they keep up, and come back if they fall behind, in case you would like to help.']] };
 
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
