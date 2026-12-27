@@ -11,13 +11,11 @@ export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HA
 export const VERSION=3;                                                                             // raise when a save holds things an older game would not understand
 
 // ---- shown once after an update
-export const NEWS = { id:'wild', t:'Wild visitors', l:'Wild animals now stop by your homestead, on land, in the river and in the air. Even the big ones are gentle.', f:[
-  ['icon:paw','Your field guide','Tap the new paw button on the right. A red dot means someone new is nearby, and Show me takes you there.'],
-  ['beast:fox:#d9702f:','See them, then cuddle them','See one and it shows as a blur. Tap it for a cuddle, and the picture clears.'],
-  ['beast:owl:#a8835c:','Call them back','Once you are friends, call it over from the guide whenever you like.'],
-  ['beast:bear:#7a5237:','Some are rare','There are 32 to meet. Big ones hardly ever come, some only after dark, and more land brings more visitors.'],
-  ['obj:patch::','Easier wildflowers','Finds in the grass have bubbles now. Plant a Wildflower patch from Build, Garden.'],
-  ['obj:stall:clay:','Move the stall and spring','Find Move and Turn in Basket, and at the bottom of the water page.']] };
+export const NEWS = { id:'helpers', t:'Helpers who really help', l:'Your helpers are much quicker now, and they listen to what you want done first.', f:[
+  ['icon:folk','Tell each one what comes first','Open Helpers and tap up to 3 things, in order. It works for gardeners, animal keepers, haulers, makers, stall keepers and wanderers.'],
+  ['obj:bed:wood::3','Choose what each bed grows','Tap a garden bed and pick a crop. Helpers will always plant it there.'],
+  ['item:egg','Quicker hands','They walk faster, go to the nearest job, and finish what is waiting even after dark.'],
+  ['icon:basket','No more Gather everything','That is what helpers are for. Until you have one for a job, tap the bubbles yourself.']] };
 
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
