@@ -1,6 +1,18 @@
 // Stead: everything you can grow, raise, build, make and say.
 // To add something new, add a line here and (if it has a new shape) a model in models.js.
 
+// ---- the map. 70 x 50 tiles in meadows of 10. Meadows 0-24 are the first 5 x 5; 25-29 lie along the river, 30-34 on the far bank.
+// Numbers never change once released, so old homesteads always open just as they were left.
+export const NX=70, NZ=50, PS=10, HALF=25, COLS=7, ROWS=5;
+export const px=p=>p<25?p%5:p<30?5:6, pz=p=>p<25?p/5|0:p<30?p-25:p-30, parcelAt=(c,r)=>c<0||r<0||c>=COLS||r>=ROWS?-1:c<5?r*5+c:c===5?25+r:30+r;
+export const parcelOf=(x,z)=>x<0||z<0||x>=NX||z>=NZ?-1:parcelAt(Math.floor(x/PS),Math.floor(z/PS));
+export const riverX=z=>30.4+1.5*Math.sin(z*.085)+.7*Math.sin(z*.23), RIVER=1.5, WL=-.42;            // middle of the river, half its width, water level
+export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HALF+.5))<RIVER;     // is this tile water?
+export const VERSION=2;                                                                             // raise when a save holds things an older game would not understand
+
+// ---- shown once after an update
+export const NEWS = { id:'river', t:'The river is open', l:'Ten new meadows lie to the east, on both banks. There is plenty to build by the water, and garden beds near it stay watered by themselves.', p:['obj:watermill:turf:linen','obj:footbridge:wood:','obj:rowboat:teal:','obj:lilies:rose:','item:flour','beast:otter:cocoa:'] };
+
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
   sage:'#8fa981', moss:'#5f8250', teal:'#4f8f8b', sky:'#8bb4cf', ink:'#4a5560', wood:'#a87c52', bark:'#7a583c',
@@ -19,7 +31,7 @@ export const ITEMS = {
   bread:{n:'Bread',sell:42}, soup:{n:'Garden soup',sell:46}, applecake:{n:'Apple cake',sell:62}, jam:{n:'Strawberry jam',sell:78}, pie:{n:'Pumpkin pie',sell:100},
   bouquet:{n:'Bouquets',sell:46}, sachet:{n:'Lavender sachets',sell:38}, tea:{n:'Chamomile tea',sell:56}, candle:{n:'Beeswax candles',sell:52}, balm:{n:'Honey balm',sell:60},
   butter:{n:'Butter',sell:56}, cheese:{n:'Goat cheese',sell:50}, icecream:{n:'Blueberry ice cream',sell:96},
-  crown:{n:'Flower crowns',sell:26}, mittens:{n:'Mittens',sell:58}, blanket:{n:'Blankets',sell:84}, shawl:{n:'Shawls',sell:104}
+  crown:{n:'Flower crowns',sell:26}, flour:{n:'Flour',sell:36}, paper:{n:'Flower paper',sell:46}, honeycake:{n:'Honey cake',sell:90}, scones:{n:'Blueberry scones',sell:134}, mittens:{n:'Mittens',sell:58}, blanket:{n:'Blankets',sell:84}, shawl:{n:'Shawls',sell:104}
 };
 
 // ---- crops. t = seconds to grow without water (watering makes it quicker). Ripe crops wait forever.
@@ -46,6 +58,8 @@ export const ANIMALS = {
 export const RECIPES = {
   bread:{at:'bakehouse',in:{wheat:2},t:60}, soup:{at:'bakehouse',in:{carrot:2,potato:1,mushroom:1},t:60}, applecake:{at:'bakehouse',in:{apple:2,egg:1,wheat:1},t:110},
   jam:{at:'bakehouse',in:{strawberry:2,honey:1},t:130}, pie:{at:'bakehouse',in:{pumpkin:1,wheat:1,egg:1},t:170},
+  honeycake:{at:'bakehouse',in:{flour:1,honey:1,egg:1},t:120}, scones:{at:'bakehouse',in:{flour:1,blueberry:2},t:150},
+  flour:{at:'watermill',in:{wheat:2},t:50}, paper:{at:'watermill',in:{wildflower:3,wheat:1},t:80},
   crown:{at:'herbhouse',in:{wildflower:3},t:40}, sachet:{at:'herbhouse',in:{lavender:2},t:60}, bouquet:{at:'herbhouse',in:{wildflower:2,sunflower:1},t:70},
   tea:{at:'herbhouse',in:{chamomile:2},t:90}, candle:{at:'herbhouse',in:{honey:1,lavender:1},t:110}, balm:{at:'herbhouse',in:{honey:1,chamomile:1},t:130},
   cheese:{at:'creamery',in:{goatmilk:2},t:120}, butter:{at:'creamery',in:{milk:2},t:120}, icecream:{at:'creamery',in:{milk:2,blueberry:1},t:170},
@@ -108,6 +122,18 @@ export const THINGS = {
   tent:{n:'Bell tent',cat:'cozy',w:3,d:3,h:2.3,cost:70,lvl:3,cols:[['Trim',cloth]],light:1},
   tub:{n:'Wood-fired tub',cat:'cozy',w:2,d:2,h:.9,cost:90,lvl:4,cols:[]},
   birdbath:{n:'Bird bath',cat:'cozy',w:1,d:1,h:.8,cost:20,lvl:2,cols:[]},
+  // along the river. on: water = every tile in the river, bank = half on land and half over the water (wet = columns over water), across = from bank to bank
+  // cross = people and animals can walk on it, deck and arch = how high they stand
+  watermill:{n:'Watermill',cat:'river',w:3,d:3,h:2.9,cost:260,lvl:4,on:'bank',wet:1,shop:1,cols:[['Roof',roofs],['Walls',['linen','white','rose','sky','sage','honey']]],t:'Flour for new cakes and scones, and paper from flowers.'},
+  footbridge:{n:'Footbridge',cat:'river',w:5,d:1,h:.9,cost:40,lvl:2,on:'across',walk:1,cross:1,deck:.1,arch:.42,cols:[['Wood',woods]],t:'A little way over the water.'},
+  stonebridge:{n:'Stone bridge',cat:'river',w:6,d:2,h:1.1,cost:120,lvl:4,on:'across',walk:1,cross:1,deck:.12,arch:.55,cols:[],t:'Wide enough for the cows.'},
+  dock:{n:'Little dock',cat:'river',w:3,d:2,h:.5,cost:50,lvl:2,on:'bank',wet:2,walk:1,cross:1,deck:.12,arch:0,cols:[['Cushions',cloth]],t:'For sitting with your feet in the water.'},
+  rowboat:{n:'Rowboat',cat:'river',w:1,d:2,h:.6,cost:45,lvl:3,on:'water',cols:[['Paint',cloth]],t:'It rocks a little and goes nowhere at all.'},
+  lilies:{n:'Water lilies',cat:'river',w:1,d:1,h:.25,cost:5,lvl:2,on:'water',quick:1,cols:[['Bloom',['rose','white','honey','heather']]]},
+  irises:{n:'Irises and reeds',cat:'river',w:1,d:1,h:.8,cost:5,lvl:2,on:'water',quick:1,cols:[['Bloom',['heather','honey','white','sky']]]},
+  hopstones:{n:'Hopping stones',cat:'river',w:1,d:1,h:.2,cost:4,lvl:2,on:'water',quick:1,walk:1,cross:1,deck:.12,arch:0,cols:[]},
+  floatlight:{n:'Floating lantern',cat:'river',w:1,d:1,h:.45,cost:10,lvl:3,on:'water',quick:1,light:1,cols:[['Paper',['honey','rose','linen','heather','sky']]]},
+  cascade:{n:'Little falls',cat:'river',w:3,d:1,h:.6,cost:60,lvl:3,on:'water',cols:[],t:'Soft white water over smooth stones.'},
   // paths and fences
   path:{n:'Stepping stones',cat:'paths',w:1,d:1,h:.06,cost:1,lvl:1,walk:1,quick:1,cols:[]},
   gravel:{n:'Gravel path',cat:'paths',w:1,d:1,h:.05,cost:1,lvl:1,walk:1,quick:1,cols:[['Gravel',['cream','stone','clay','ink']]]},
@@ -117,7 +143,7 @@ export const THINGS = {
   drystone:{n:'Dry-stone wall',cat:'paths',w:1,d:1,h:.6,cost:3,lvl:3,quick:1,fence:1,cols:[]},
   gate:{n:'Garden gate',cat:'paths',w:1,d:1,h:.8,cost:6,lvl:1,quick:1,fence:1,gate:1,cols:[['Wood',woods]]}
 };
-export const CATS = [['garden','Garden'],['animals','Animals'],['build','Buildings'],['nature','Nature'],['cozy','Cozy'],['paths','Paths and fences']];
+export const CATS = [['garden','Garden'],['animals','Animals'],['build','Buildings'], ['land','New land'],['nature','Nature'],['cozy','Cozy'], ['river','River'],['paths','Paths and fences']];
 
 // ---- the land: 5 x 5 meadows, 10 tiles each. You begin in the middle one.
 export const LAND = [
@@ -127,15 +153,16 @@ export const LAND = [
   ['Fern Gully','Clover Green','Daisy Common','Rowan Knoll','Millbrook'],
   ['Quiet Wood','Stone Ring','Heather Moor','Blossom Lane','Foxglove End']
 ];
+export const RIVERLAND = ['Upper Bend','Otter Reach','Riverside','Reed Bank','Low Water', 'Larch Rise','Kingfisher Bank','Far Meadow','Mossy Hollow','Sunset Field'];
 export const LAND_COST = [120,180,260,340,440,540,660,780,900,1050,1200,1350,1500,1700,1900,2100,2300,2500,2700,2900,3100,3300,3500,3800];
 
 // ---- helpers
 export const ROLES = {
-  garden:{n:'Gardener',t:'Waters, picks what is ripe and plants the same again.'},
-  animals:{n:'Animal keeper',t:'Gathers eggs, milk and wool, and gives cuddles.'},
-  maker:{n:'Maker',t:'Makes things from what you can spare in the basket.'},
-  market:{n:'Stall keeper',t:'Sells extras and always leaves some in the basket.'},
-  forage:{n:'Wanderer',t:'Brings home wildflowers, mushrooms and pretty stones.'},
+  garden:{n:'Gardener',w:'The garden',t:'Picks, replants and waters every bed.'},
+  animals:{n:'Animal keeper',w:'Animals, hives and fruit',t:'Gathers eggs, milk, wool, honey and apples, and gives cuddles.'},
+  maker:{n:'Maker',w:'The workshops',t:'Makes things from what you can spare in the basket.'},
+  market:{n:'Stall keeper',w:'The market stall',t:'Sells extras and always leaves some in the basket.'},
+  forage:{n:'Wanderer',w:'Wild finds',t:'Brings home wildflowers, mushrooms and pretty stones.'},
   rest:{n:'Just enjoying the day',t:'Strolls about and sits in the sun.'}
 };
 export const HELPER_COST = [70,130,200,280,360,460,560,680,800,950];
