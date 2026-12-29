@@ -11,14 +11,12 @@ export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HA
 export const VERSION=6;                                                                             // raise when a save holds things an older game would not understand
 
 // ---- shown once after an update
-export const NEWS = { id:'valley', t:'A home and a family', l:'Two big things are new: you can go inside your house, and you can fill the valley with a family of your own.', t2:'Homes of their own', l2:'Your children can build lives of their own now, and every decision is yours.', go:'Begin', f:[
-  ['room:kitchen:2:grass','Go inside your house','Tap your cottage, then Go inside. Add rooms, and watch the house grow outside too.'],
-  ['full:{"skin":"#eab894","hair":"#6b452b","style":"short","dress":"#4f8f8b","hat":"straw","fit":"overalls","chin":"beard"}','Find a partner','Open Family. Visitors come over the hills, you choose one, and there is a wildflower wedding.'],
-  ['baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}','Raise children','Babies become children, then teenagers who help, then grown-ups. Birthdays wait for you.'],
-  ['obj:family:turf:linen:2','Homes of their own','When a child is grown, you choose where their house goes. Then come partners, weddings and grandchildren.',1],
-  ['icon:heart','It is always your say','They ask, you decide: who to marry, when a baby comes, what work to do. Say not yet as often as you like.',1],
-  ['icon:folk','Helpers are in charge','Helpers now live under Family. Each job has one in charge, and your family works with them.'],
-  ['icon:sit','Everything waits for you','When you close Stead, it all pauses until you come back.']] };
+export const NEWS = { id:'valley', t:'A home and a family', l:'Your house and your homestead can both fill up now.', t2:'Homes of their own', l2:'Your children can build lives of their own now, and every decision is yours.', go:'Show me around', tour:['house','partner','children','homes','say','helpers','pause'], tour2:['homes','say'], f:[
+  ['room:kitchen:2:grass','Go inside your house','Tap your cottage, then Go inside, to add rooms and watch it grow.'],
+  ['baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}','Start a family','Open Family to find a partner, raise children and build them homes. Your helpers are in there too.'],
+  ['icon:heart','Everything waits for you','Nothing big happens without your say, and it all pauses when you close Stead.']], f2:[
+  ['obj:family:turf:linen:2','Homes of their own','When a child is grown, you choose where their house goes. Then come partners, weddings and grandchildren.'],
+  ['icon:heart','It is always your say','They ask, you decide. Say not yet as often as you like.']] };
 
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
@@ -268,6 +266,20 @@ export const PERKOF={ hearth:'pets', kitchen:'food', pantry:'hold', washroom:'wa
 export const FOODS=['bread','soup','applecake','jam','pie','tea','butter','cheese','icecream','cider','honeycake','scones','creamtea','hamper'], SEWN=['quilt','mittens','blanket','shawl','sachet'];
 // colors for a room: wall, wood, cloth, bright
 export const STYLES={ grass:['Mountain grass','#eceecb','#b98d55','#7f9f55','#e0a030'], meadow:['Meadow','#e3ecd8','#a87c52','#5f8f5a','#e8c65c'], apricot:['Apricot','#f7e3c8','#b07a4a','#dd8447','#f0c25a'], clay:['Clay','#f1dccb','#9a6a48','#c4694a','#dba53c'], heather:['Heather','#ebe3ee','#a78468','#8d6bab','#e3b65a'], sky:['Sky','#dfeaee','#b89874','#6d9fbd','#efcf74'], rose:['Wild rose','#f6e2e0','#b48764','#cf7f95','#e9bd62'], snow:['Snow','#f5f3ec','#c3a078','#9aa79a','#d9a441'] };
+
+// ---- the guide: one idea to a page. p = picture, go = what the button opens
+export const GUIDE={
+  house:{p:'room:hearth:3:grass',n:'Your house',t:'Go inside your house',l:'Tap your cottage, then Go inside. Tap a + to add a room, and pick its colors. Each room helps a little, and the house grows outside as well.',go:['Go inside','house']},
+  partner:{p:'full:{"skin":"#eab894","hair":"#6b452b","style":"short","dress":"#4f8f8b","hat":"straw","fit":"overalls","chin":"beard"}',n:'Finding a partner',t:'Find a partner',l:'Make your bedroom cozy, then open Family and invite three visitors. Choose one, gather a cake and flowers, and hold a wildflower wedding.',go:['Open Family','family']},
+  children:{p:'baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}',n:'Children and birthdays',t:'Raise children',l:'A nursery makes room for a baby. Babies become children, then teenagers who help, then grown-ups. Each birthday waits until you are ready to celebrate.',go:['Open Family','family']},
+  homes:{p:'obj:family:turf:linen:3',n:'Homes of their own',t:'Homes of their own',l:'When a child is grown, you choose where to build their house. With a home they can marry, and from level 2 there is room for children of their own.',go:['Open Family','family']},
+  say:{p:'icon:heart',n:'Your decisions',t:'It is always your say',l:'A red dot on Family means someone has a question. Who to marry, when a baby comes, what work to do: they ask, and you decide. Not yet is always a fine answer.',go:['Open Family','family']},
+  helpers:{p:'full:{"skin":"#cf9468","hair":"#3b2a22","style":"bun","dress":"#8fa981","hat":"scarf","fit":"gown","chin":"bare"}',n:'Helpers and jobs',t:'Helpers are in charge',l:'Helpers now live under Family, in Jobs and helpers. One person leads each job and decides what comes first. Your family works alongside them.',go:['See the jobs','helpers']},
+  pause:{p:'icon:sit',n:'When you are away',t:'Everything waits for you',l:'When you close Stead, it all pauses. You come back to exactly the moment you left, so there is nothing to miss and nothing to catch up on.'},
+  power:{p:'obj:windmill:thatch:clay:1',n:'Power',t:'How power works',l:'Water wheels, windmills and watermills make power. Bigger buildings use it. If you run short, things only slow down, and nothing ever stops. To get more, build or upgrade one of the three.',go:['See what makes power','power']},
+  water:{p:'obj:well:clay::1',n:'Water',t:'How water works',l:'At first you carry water from the spring. Rain barrels, wells and river pumps bring it in by themselves. If it runs low, things grow a little slower.',go:['Open water and power','flow']},
+  wild:{p:'beast:fox:x:',n:'Wild animals',t:'Wild visitors',l:'Animals wander by now and then, the big ones more rarely. Cuddle one and it joins your field guide, and you can call it back whenever you like.',go:['Open the field guide','wild']}
+};
 
 // ---- helpers
 export const ROLES = {
