@@ -8,14 +8,15 @@ export const px=p=>p<25?p%5:p<30?5:6, pz=p=>p<25?p/5|0:p<30?p-25:p-30, parcelAt=
 export const parcelOf=(x,z)=>x<0||z<0||x>=NX||z>=NZ?-1:parcelAt(Math.floor(x/PS),Math.floor(z/PS));
 export const riverX=z=>30.4+1.5*Math.sin(z*.085)+.7*Math.sin(z*.23), RIVER=1.5, WL=-.42;            // middle of the river, half its width, water level
 export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HALF+.5))<RIVER;     // is this tile water?
-export const VERSION=4;                                                                             // raise when a save holds things an older game would not understand
+export const VERSION=5;                                                                             // raise when a save holds things an older game would not understand
 
 // ---- shown once after an update
-export const NEWS = { id:'house', t:'Come inside', l:'Your house can grow now, room by room. This is the first part of something bigger: a family of your own.', go:'See my house', f:[
-  ['room:kitchen:2:grass','Go inside','Tap your cottage, then Go inside. Tap a + to add a room.'],
-  ['obj:cottage:turf:linen:3:11_00washroom_10hearth_11bedroom_20kitchen','It grows outside too','New rooms make the house wider and taller. Anything in the way moves over by itself.'],
-  ['room:bedroom:3:apricot','Every room helps','A kitchen makes food sell for more, and a sunroom helps crops grow. Rooms can become cozy, then lovely.'],
-  ['room:nursery:2:meadow','Coming next: your family','A partner, children, and a family tree. A nursery and a bedroom for two will get you ready.']] };
+export const NEWS = { id:'family', t:'A home and a family', l:'Two big things are new: you can go inside your house, and you can fill it with a family of your own.', go:'Begin', f:[
+  ['room:kitchen:2:grass','Go inside your house','Tap your cottage, then Go inside. Add rooms, make them cozy, and watch the house grow outside too.'],
+  ['full:{"skin":"#eab894","hair":"#6b452b","style":"short","dress":"#4f8f8b","hat":"straw","fit":"overalls","chin":"beard"}','Find a partner','Open Family. Visitors come over the hills, you choose one, and there is a wildflower wedding.'],
+  ['baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}','Raise children','Babies become children, then teenagers who help with the work, then grown-ups. Birthdays wait for you.'],
+  ['icon:folk','Helpers are in charge','Helpers now live under Family. Each job has one in charge, and your family works with them.'],
+  ['icon:sit','Everything waits for you','When you close Stead, it all pauses. You come back to exactly the moment you left.']] };
 
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
@@ -283,9 +284,17 @@ export const LOOK = {
   hair:['#3b2a22','#6b452b','#a5673a','#d8a453','#ead9b0','#b9b4ac','#b2502f','#7a4f83'],
   style:['long','bun','braid','short','curly'],
   dress:['#c4694a','#9a78b5','#dba53c','#4f8f8b','#d98aa0','#8fa981','#efe6d2','#6f4a72','#5b7ca3'],
-  hat:['none','straw','crown','scarf']
+  hat:['none','straw','crown','scarf'], fit:['gown','overalls'], chin:['bare','beard']
 };
-export const LOOK_NAME = { long:'Long', bun:'Bun', braid:'Braid', short:'Short', curly:'Curly', none:'None', straw:'Straw hat', crown:'Flower crown', scarf:'Headscarf' };
+export const LOOK_NAME = { overalls:'Trousers', gown:'Dress', beard:'Beard', bare:'None', long:'Long', bun:'Bun', braid:'Braid', short:'Short', curly:'Curly', none:'None', straw:'Straw hat', crown:'Flower crown', scarf:'Headscarf' };
+
+// ---- family. Partners always come from over the hills, never from the homestead. Only grown-ups marry. Nobody ever dies, leaves or falls out.
+export const NAMES={ she:['Ailsa','Bryony','Clover','Della','Effie','Flora','Greta','Hazel','Iris','Juniper','Lark','Mabel','Nell','Opal','Posy','Romy','Saskia','Thea','Willa','Yarrow'], he:['Alder','Beck','Corwin','Dashiell','Emrys','Finlay','Gideon','Hamish','Idris','Jasper','Kit','Lachlan','Magnus','Nico','Oren','Perrin','Quill','Ruadhan','Silas','Tobias'] };
+export const GIFTS={ garden:{n:'a green thumb',t:'Talks to seedlings, and they seem to listen.'}, animals:{n:'a way with animals',t:'Has never once been pecked.'}, crew:{n:'strong arms',t:'Carries two logs and whistles.'}, maker:{n:'clever hands',t:'Can mend anything with a bit of string.'}, market:{n:'a friendly word',t:'Knows everyone at the market by name.'}, forage:{n:'sharp eyes',t:'Finds mushrooms where nobody else looks.'} };
+export const STAGE={ baby:{n:'Baby',t:900,next:'child'}, child:{n:'Child',t:2700,next:'teen'}, teen:{n:'Teenager',t:3600,next:'adult'}, adult:{n:'Grown up'} }, EXPECT=240, DINNER=600;
+// what each birthday is made of, and what a wedding takes. A cake can be any of these.
+export const CAKES=['applecake','honeycake','pie'], PARTY={ child:{blanket:1,milk:4}, teen:{mittens:1,bread:3}, adult:{quilt:1,cider:2} }, WEDDING={wildflower:12,bouquet:2,cider:3}, MEALS=['soup','bread','cheese','pie','scones'];
+export const HEADS=8;                                                                                 // hired helpers: one to lead each job. After that the family grows into the work
 
 // ---- neighbours who send notes. {i} becomes the things they are hoping for.
 export const FOLK = [
@@ -314,7 +323,8 @@ export const CHAPTERS=[
   {n:'The road to market',g:[{t:'Upgrade the market to level 3',l:'stall',c:3},{t:'Fill 3 merchant orders',s:'order',c:3},{t:'Open a tea room',h:'tearoom',c:1},{t:'Pack picnic hampers',m:'hamper',c:3}],r:1400,i:{gear:8}},
   {n:'Something grand',g:[{t:'Finish a landmark',n:'marks',c:1},{t:'Upgrade your cottage to level 4',l:'cottage',c:4},{t:'Have 25 animals',n:'an',c:25},{t:'Open 15 meadows',n:'land',c:15}],r:3000,i:{gear:12,lamp:4}},
   {n:'The whole valley',g:[{t:'Finish all 4 landmarks',n:'marks',c:4},{t:'Upgrade your cottage to level 5',l:'cottage',c:5},{t:'Hold a fair',s:'fair',c:1},{t:'Open 25 meadows',n:'land',c:25}],r:10000,i:{lamp:10}},
-  {n:'A bigger home',g:[{t:'Add 3 rooms to your house',n:'rooms',c:3},{t:'Make your bedroom a room for two',n:'two',c:1},{t:'Make any room lovely',n:'lovely',c:1}],r:2500,i:{cloth:12,glass:12}}
+  {n:'A bigger home',g:[{t:'Add 3 rooms to your house',n:'rooms',c:3},{t:'Make your bedroom a room for two',n:'two',c:1},{t:'Make any room lovely',n:'lovely',c:1}],r:2500,i:{cloth:12,glass:12}},
+  {n:'A family of your own',g:[{t:'Find a partner',n:'wed',c:1},{t:'Welcome a baby',n:'kids',c:1},{t:'Celebrate a birthday',s:'birthday',c:1},{t:'Raise a teenager',n:'grown',c:1}],r:4000,i:{cloth:20,glass:12}}
 ];
 // small extra ideas, for ever
 export const LATER = [
