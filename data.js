@@ -8,14 +8,14 @@ export const px=p=>p<25?p%5:p<30?5:6, pz=p=>p<25?p/5|0:p<30?p-25:p-30, parcelAt=
 export const parcelOf=(x,z)=>x<0||z<0||x>=NX||z>=NZ?-1:parcelAt(Math.floor(x/PS),Math.floor(z/PS));
 export const riverX=z=>30.4+1.5*Math.sin(z*.085)+.7*Math.sin(z*.23), RIVER=1.5, WL=-.42;            // middle of the river, half its width, water level
 export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HALF+.5))<RIVER;     // is this tile water?
-export const VERSION=3;                                                                             // raise when a save holds things an older game would not understand
+export const VERSION=4;                                                                             // raise when a save holds things an older game would not understand
 
 // ---- shown once after an update
-export const NEWS = { id:'helpers2', t:'Helpers who really help', l:'See how busy everyone is, and tell them what you want done first.', f:[
-  ['icon:folk','Who needs a hand?','Helpers now shows how full each job is, what it brings in, and how much one person can look after. One of each is plenty to begin with.'],
-  ['item:egg','Tell each one what comes first','Open Helpers and tap up to 3 things, in order. It works for gardeners, animal keepers, haulers, makers, stall keepers and wanderers.'],
-  ['item:carrot','Choose what each bed grows','Tap a garden bed and pick a crop. Helpers will always plant it there.'],
-  ['icon:basket','No more Gather everything','That is what helpers are for. Bubbles stay away while they keep up, and come back if they fall behind, in case you would like to help.']] };
+export const NEWS = { id:'house', t:'Come inside', l:'Your house can grow now, room by room. This is the first part of something bigger: a family of your own.', go:'See my house', f:[
+  ['room:kitchen:2:grass','Go inside','Tap your cottage, then Go inside. Tap a + to add a room.'],
+  ['obj:cottage:turf:linen:3:11_00washroom_10hearth_11bedroom_20kitchen','It grows outside too','New rooms make the house wider and taller. Anything in the way moves over by itself.'],
+  ['room:bedroom:3:apricot','Every room helps','A kitchen makes food sell for more, and a sunroom helps crops grow. Rooms can become cozy, then lovely.'],
+  ['room:nursery:2:meadow','Coming next: your family','A partner, children, and a family tree. A nursery and a bedroom for two will get you ready.']] };
 
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
@@ -241,6 +241,29 @@ export const UPNEED={
 export const UPCOST={ k:[1.2,4.5,18,70], base:{ bed:22, give:50, cottage:260, market:240 }, time:[40,150,420,1080] };
 export const FROM={ log:'woodlot', stone:'quarry', clay:'claypit', sand:'sandbar', ore:'digs' };
 
+// ---- inside the house. Seen from the front like a dollhouse: three rooms across, three floors up, and a cellar below.
+// c = 0 left, 1 middle, 2 right. f = -1 cellar, 0 ground, 1 upstairs, 2 under the roof. lv = the house level that opens the spot.
+export const SPOTS=[{c:1,f:-1,lv:1},{c:2,f:0,lv:2},{c:0,f:0,lv:2},{c:2,f:1,lv:3},{c:0,f:1,lv:3},{c:1,f:2,lv:4},{c:2,f:2,lv:5},{c:0,f:2,lv:5}];
+export const ROOMS={
+  hearth:{n:'Hearth room',w:'The heart of the house, always warm.',base:1,cost:220,need:{plank:12,stone:10}},
+  bedroom:{n:'Your bedroom',w:'Yours. The quilt is always turned down.',base:1,cost:240,need:{plank:14,cloth:6}},
+  kitchen:{n:'Kitchen',w:'Something is always in the oven.',cost:320,need:{plank:18,brick:14}},
+  pantry:{n:'Pantry',w:'Shelves and shelves, cool and dry.',cellar:1,cost:240,need:{stone:20,plank:12}},
+  washroom:{n:'Washroom',w:'A deep tub under the window.',cost:300,need:{plank:14,stone:14}},
+  sewing:{n:'Sewing room',w:'Baskets of wool and a good lamp.',cost:340,need:{plank:18,cloth:8}},
+  study:{n:'Study',w:'Books, maps and pressed flowers.',cost:380,need:{plank:22,glass:6}},
+  sunroom:{n:'Sunroom',w:'Glass on every side, and seedlings on every shelf.',cost:400,need:{glass:16,plank:12}},
+  nursery:{n:'Nursery',w:'A cradle, a rocking chair and a paper moon.',cost:360,need:{plank:18,cloth:8},soon:'Where a baby will sleep'},
+  kids:{n:'Children\'s room',w:'Two beds, and a tent made of quilts.',cost:340,need:{plank:20,cloth:6},many:1,soon:'Beds for 2 children'}
+};
+export const ROOMLV=['Simple','Cozy','Lovely'];
+// what each room gives, by its own level
+export const PERK={ pets:[0,2,4], food:[5,10,15], hold:[20,40,70], wash:[10,20,30], cloth:[5,10,15], study:[5,10,15], grow:[5,10,15] };
+export const PERKOF={ hearth:'pets', kitchen:'food', pantry:'hold', washroom:'wash', sewing:'cloth', study:'study', sunroom:'grow' };
+export const FOODS=['bread','soup','applecake','jam','pie','tea','butter','cheese','icecream','cider','honeycake','scones','creamtea','hamper'], SEWN=['quilt','mittens','blanket','shawl','sachet'];
+// colors for a room: wall, wood, cloth, bright
+export const STYLES={ grass:['Mountain grass','#eceecb','#b98d55','#7f9f55','#e0a030'], meadow:['Meadow','#e3ecd8','#a87c52','#5f8f5a','#e8c65c'], apricot:['Apricot','#f7e3c8','#b07a4a','#dd8447','#f0c25a'], clay:['Clay','#f1dccb','#9a6a48','#c4694a','#dba53c'], heather:['Heather','#ebe3ee','#a78468','#8d6bab','#e3b65a'], sky:['Sky','#dfeaee','#b89874','#6d9fbd','#efcf74'], rose:['Wild rose','#f6e2e0','#b48764','#cf7f95','#e9bd62'], snow:['Snow','#f5f3ec','#c3a078','#9aa79a','#d9a441'] };
+
 // ---- helpers
 export const ROLES = {
   garden:{n:'Gardener',w:'The garden',t:'Picks, replants and waters every bed.'},
@@ -290,7 +313,8 @@ export const CHAPTERS=[
   {n:'Fire and iron',g:[{t:'Dig for iron',h:'digs',c:1},{t:'Build a forge',h:'forge',c:1},{t:'Forge ironwork',m:'iron',c:10},{t:'Build a bridge to the far bank',n:'bridge',c:1}],r:900,i:{iron:10}},
   {n:'The road to market',g:[{t:'Upgrade the market to level 3',l:'stall',c:3},{t:'Fill 3 merchant orders',s:'order',c:3},{t:'Open a tea room',h:'tearoom',c:1},{t:'Pack picnic hampers',m:'hamper',c:3}],r:1400,i:{gear:8}},
   {n:'Something grand',g:[{t:'Finish a landmark',n:'marks',c:1},{t:'Upgrade your cottage to level 4',l:'cottage',c:4},{t:'Have 25 animals',n:'an',c:25},{t:'Open 15 meadows',n:'land',c:15}],r:3000,i:{gear:12,lamp:4}},
-  {n:'The whole valley',g:[{t:'Finish all 4 landmarks',n:'marks',c:4},{t:'Upgrade your cottage to level 5',l:'cottage',c:5},{t:'Hold a fair',s:'fair',c:1},{t:'Open 25 meadows',n:'land',c:25}],r:10000,i:{lamp:10}}
+  {n:'The whole valley',g:[{t:'Finish all 4 landmarks',n:'marks',c:4},{t:'Upgrade your cottage to level 5',l:'cottage',c:5},{t:'Hold a fair',s:'fair',c:1},{t:'Open 25 meadows',n:'land',c:25}],r:10000,i:{lamp:10}},
+  {n:'A bigger home',g:[{t:'Add 3 rooms to your house',n:'rooms',c:3},{t:'Make your bedroom a room for two',n:'two',c:1},{t:'Make any room lovely',n:'lovely',c:1}],r:2500,i:{cloth:12,glass:12}}
 ];
 // small extra ideas, for ever
 export const LATER = [

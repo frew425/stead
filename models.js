@@ -162,7 +162,7 @@ const Obj = {
     b.at({x:.75,z:-.8,ry:-.5},()=>{ b.box(.5,.34,.42,'wood',{y:.12}); b.extr([[-.21,0],[.21,0],[0,.22]],.5,'wood',{y:.46}); roof(b,{w:.5,d:.42,h:.22,y:.46,ov:.07,c:'clay'}); b.cyl(.11,.11,.02,'cocoa',{y:.27,z:.21,rx:Math.PI/2,seg:10}) }) },
   trough(b,c='wood'){ b.extr([[-.2,.0],[.2,.0],[.27,.28],[-.27,.28]],.84,c,{y:.08}); b.box(.74,.02,.42,'#6aa5b0',{y:.345,top:'#93c4c6'}); [-.3,.3].forEach(x=>b.box(.08,.1,.46,'bark',{x})) },
   hay(b){ b.cyl(.3,.3,.52,'thatch',{x:.26,y:.3,rz:Math.PI/2,seg:12,flat:1,top:'#e9cf8f'}); b.torus(.17,.02,'#b8914c',{x:.27,y:.3,ry:Math.PI/2}); b.torus(.08,.02,'#b8914c',{x:.27,y:.3,ry:Math.PI/2}); b.box(.5,.24,.34,'thatch',{y:.58,ry:.4,flat:1,top:'#efd698'}); flowerHead.daisy(b,{x:.1,y:.83,z:.1,s:1.4}); b.cone(.2,.1,'thatch',{x:-.32,z:.3,seg:6}) },
-  cottage(b,c='turf',c2='linen'){ const w=2.35,h=1.12,d=1.9; walls(b,w,h,d,c2,.16); b.extr([[-d/2,0],[d/2,0],[0,.98]],w,c2,{y:1.28}); [-1,1].forEach(s=>[-1,1].forEach(t=>b.box(.1,h,.1,'bark',{x:s*w/2,z:t*d/2,y:.16}))); b.box(w+.08,.08,.05,'bark',{y:1.22,z:d/2+.01}); [-1,1].forEach(s=>{ b.box(.05,.08,d,'bark',{x:s*(w/2+.01),y:1.22}); b.box(.05,.9,.07,'bark',{x:s*(w/2+.01),y:1.28}) });
+  cottage(b,c='turf',c2='linen',v){ if(v&&more.house) return more.house(b,c,c2,v); const w=2.35,h=1.12,d=1.9; walls(b,w,h,d,c2,.16); b.extr([[-d/2,0],[d/2,0],[0,.98]],w,c2,{y:1.28}); [-1,1].forEach(s=>[-1,1].forEach(t=>b.box(.1,h,.1,'bark',{x:s*w/2,z:t*d/2,y:.16}))); b.box(w+.08,.08,.05,'bark',{y:1.22,z:d/2+.01}); [-1,1].forEach(s=>{ b.box(.05,.08,d,'bark',{x:s*(w/2+.01),y:1.22}); b.box(.05,.9,.07,'bark',{x:s*(w/2+.01),y:1.28}) });
     b.box(.34,1.05,.34,'stone',{x:.75,y:1.35,z:-.35,flat:1,j:.14}); b.box(.42,.08,.42,'#bdbcb0',{x:.75,y:2.4,z:-.35}); b.cyl(.09,.11,.14,'clay',{x:.75,y:2.47,z:-.35,seg:8});
     roof(b,{w,d,h:.98,y:1.28,ov:.24,c});
     doorway(b,{x:-.42,y:.16,z:d/2},'teal',.46,.8); b.at({x:-.42,y:1.06,z:d/2+.2},()=>{ b.extr([[-.24,-.02],[.26,-.14],[.26,-.08],[-.24,.06]],.78,c==='turf'||c==='thatch'?'thatch':c,{}); [-.34,.34].forEach(x=>b.cyl(.025,.03,.98,'bark',{x,y:-1.02,z:.2,seg:6})) });
@@ -294,6 +294,8 @@ function rug(b,w,d,c,fringe){ b.box(w,.025,d,c,{ao:1}); [-1,1].forEach(s=>{ b.bo
 function rails(b,v,post,rail){ post(b); // v: bits N=1 E=2 S=4 W=8
   if(v&2) b.at({ry:0},()=>rail(b)); if(v&8) b.at({ry:Math.PI},()=>rail(b)); if(v&1) b.at({ry:Math.PI/2},()=>rail(b)); if(v&4) b.at({ry:-Math.PI/2},()=>rail(b)); if(!v){ b.at({ry:0},()=>rail(b)); b.at({ry:Math.PI},()=>rail(b)) } }
 
+export const more={};
+export { roof,windowBox,doorway,vine,walls,jarShape,milkcan,crate,lantern,bush,mix,rock };
 const cache=new Map();
 export function objGeo(k,c,c2,v,lv){ const key=[k,c||'',c2||'',v||0,lv??''].join('|'); let g=cache.get(key); if(!g){ const b=new B(); (Obj[k]||Obj.boulder)(b,c,c2,v,lv); dress(b,k,lv,v); g=b.geo(); cache.set(key,g) } return g }
 

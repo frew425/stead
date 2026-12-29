@@ -118,6 +118,12 @@ h4{font:700 15px/1.3 'Averia Sans Libre',system-ui,sans-serif;margin:13px 2px 7p
 .goal i{width:26px;height:26px;border-radius:50%;border:2px solid #c8d2c0;flex:none;display:grid;place-items:center;color:#fff}.goal i svg{width:17px;height:17px;stroke-width:3}.goal.done i{background:var(--moss);border-color:var(--moss)}.goal.done b{color:var(--soft);font-weight:400}
 .warn{display:flex;gap:6px;color:#8d4a2c}.lvrow{margin-top:12px}.rec p{margin:2px 0 0;color:var(--soft);font-size:14.500px;line-height:1.3}.rec small{color:var(--soft);font-size:13.500px}.it .full{color:#a0603a}
 #card .in{max-height:calc(var(--vh) - 120px);overflow-y:auto;overscroll-behavior:contain}#card .acts:last-child{position:sticky;bottom:0;background:var(--paper);padding:8px 0 6px;margin-top:6px}
+/* inside the house */
+#indoor{position:absolute;left:50%;bottom:calc(var(--sab) + 14px);transform:translateX(-50%);width:min(400px,calc(100% - 24px));border-radius:26px;padding:15px 16px;display:none;background:rgba(248,251,245,.9)}.inside #indoor{display:block}.inside.busy #indoor{opacity:0;pointer-events:none}#indoor h2{font-size:22px}#indoor p{margin:7px 0 0;color:var(--soft);font-size:15px;line-height:1.3}#indoor .chip{margin-top:10px;background:#dde7d4}
+.inside #home,.inside #side,.inside #next,.inside #dock{display:none}.inside .top{justify-content:flex-end}.inside #card .in{max-height:calc(var(--vh)*.56)}.inside #sheet{height:58%}
+.mk.add{margin:-21px 0 0 -21px}.mk.add span{inset:0;background:var(--plum)}.mk.add span:after{display:none}.mk.add svg{color:#fff;width:24px;height:24px;margin:auto}
+.rec .mini{gap:2px 9px}.rec .mini img{width:22px;height:22px}.rec.room .mini{font-size:14px;margin-top:5px}
+.rec.room{grid-template-columns:86px 1fr;width:100%;text-align:left}.rec.room>img{width:86px;height:86px;border-radius:12px}
 /* placing bar */
 #place{position:absolute;left:50%;bottom:calc(var(--sab) + 14px);transform:translate(-50%,160%);width:min(400px,calc(100% - 24px));border-radius:26px;padding:10px;transition:transform .3s;z-index:5;background:rgba(248,251,245,.93);visibility:hidden}#place.on{transform:translate(-50%,0);visibility:visible}
 #place .sws{padding:6px 6px 12px}#place .sw{width:34px;height:34px}#place p{margin:2px 8px 10px;font-size:15px;color:var(--soft);text-align:center}
@@ -144,6 +150,7 @@ h4{font:700 15px/1.3 'Averia Sans Libre',system-ui,sans-serif;margin:13px 2px 7p
   <nav id="dock" class="glass"></nav>
   <section id="card" class="sheet"><div class="in"></div></section>
   <section id="sheet" class="sheet"></section>
+  <div id="indoor" class="glass"></div>
   <div id="place" class="glass"></div>
   <div id="toast" class="glass" role="status"></div>
   <div id="level"><div></div></div>
