@@ -4,7 +4,7 @@ import { PAL,STYLES } from './data.js';
 const TAU=Math.PI*2, HP=Math.PI/2;
 
 // ------------------------------------------------------------------ outside. v = which wings there are, then every finished room
-const parse=v=>{ const [w,...L]=v.split('_'); return { l:+w[0], r:+w[1], has:Object.fromEntries(L.map(q=>[q.slice(0,2),q.slice(2)])) } };
+const parse=v=>{ const [w,...L]=v.split('_'); return { l:+w[0], r:+w[1], yard:w[2]==='y', has:Object.fromEntries(L.map(q=>[q.slice(0,2),q.slice(2)])) } };
 export const houseX=v=>v?(+v[0])-(+v[1]):0;
 function face(b,w,h,d,y,c,c2,k,f,mid){ // the front of one storey
   const z=d/2; b.box(w+.06,.07,.05,'bark',{y:y+h-.05,z:z+.01}); [-1,1].forEach(s=>b.box(.09,h,.09,'bark',{x:s*w/2,z,y}));
@@ -14,10 +14,16 @@ function face(b,w,h,d,y,c,c2,k,f,mid){ // the front of one storey
   xs.forEach(x=>{ windowBox(b,{x,y:y+h*.36,z,s:.86},'bark',f<2); if(k==='kids'||k==='sewing'||k==='bedroom') [-1,1].forEach(q=>b.box(.12,.4,.03,k==='kids'?'mustard':k==='sewing'?'heather':'sage',{x:x+q*.26,y:y+h*.38,z:z+.015})) });
 }
 function chimney(b,x,y0,y1,z=-.35){ b.box(.34,y1-y0,.34,'stone',{x,y:y0,z,flat:1,j:.14}); b.box(.42,.08,.42,'#bdbcb0',{x,y:y1,z}); b.cyl(.09,.11,.14,'clay',{x,y:y1+.07,z,seg:8}) }
+// a family house has the same rooms for everyone, and gains some with every level
+export const famRooms=(lv,s='grass')=>[['hearth',1,0,1],['bedroom',1,1,1],['nursery',2,0,2],['kids',2,1,2],['kids',1,2,3],['kids',2,2,4]].filter(q=>q[3]<=lv).map(([k,c,f])=>({k,c,f,s,lv:k==='bedroom'?Math.max(2,Math.min(3,lv)):Math.min(3,lv)}));
+export const famSign=lv=>(lv<2?'01y_':'01_')+famRooms(lv).map(r=>`${r.c}${r.f}${r.k}`).join('_');
 export const topOf=v=>{ const p=parse(v); return .16+1.12+.95*(p.has['12']?2:1)+.98 };
-more.house=(b,c,c2,v)=>{ const {l,r,has}=parse(v), X=l-r, G=.16, C=2.35, D=1.9, w=1.95, d=1.72, F0=1.12, F=.95, roofs=(q,w1,d1,h,y)=>q();
+more.family=(b,c,c2,lv)=>more.house(b,c,c2,famSign(lv||1));
+more.house=(b,c,c2,v)=>{ const {l,r,has,yard}=parse(v), X=l-r, G=.16, C=2.35, D=1.9, w=1.95, d=1.72, F0=1.12, F=.95, roofs=(q,w1,d1,h,y)=>q();
   const cols=[[1,X,C,D],[0,X-(C+w)/2+.02,w,d],[2,X+(C+w)/2-.02,w,d]], eave=[];
   for(const [i,x,W,DD] of cols){ if(i===0&&!l||i===2&&!r) continue; let n=0; while(has[i+''+n]) n++;
+    if(!n&&yard){ // a little garden, until the house grows into it
+      b.at({x},()=>{ b.box(1.7,.05,1.5,'#7a5a42',{z:.1,flat:1}); for(let j=0;j<3;j++) for(let k=0;k<4;k++){ bush(b,{r:.1,x:-.6+k*.4,z:-.35+j*.42,y:.1}); flowerHead[['daisy','poppy','butter','pinky'][(j+k)%4]](b,{x:-.6+k*.4,z:-.32+j*.42,y:.22,s:1.4,rx:.3}) } [-.9,.9].forEach(q=>b.cyl(.03,.04,1.15,'bark',{x:q,z:-.75,seg:6})); b.cyl(.008,.008,1.8,'linen',{x:.9,y:1.08,z:-.75,rz:HP,seg:4}); [['white',-.55],['heather',-.1],['mustard',.4]].forEach(([k,q])=>b.box(.32,.42,.02,k,{x:q,y:.66,z:-.75,sway:.25})); for(let k=0;k<6;k++) b.box(.05,.34,.03,'white',{x:-.8+k*.32,z:.95}); b.box(1.75,.04,.03,'white',{y:.2,z:.95}) }); eave[i]=0; continue }
     if(!n){ // the ground is laid out and the frame is going up
       b.box(W+.1,.12,DD+.1,'stone',{x,flat:1,ao:.75}); b.box(W-.1,.05,DD-.1,'wood',{x,y:.12,flat:1}); [-1,1].forEach(p=>[-1,1].forEach(q=>b.box(.08,.9,.08,'#c99b68',{x:x+p*W*.46,z:q*DD*.45,y:.14}))); eave[i]=0; continue }
     b.at({x},()=>{ let y=G; b.box(W+.12,G,DD+.12,'stone',{flat:1,ao:.75}); for(let f=0;f<n;f++){ const h=f?F:F0; b.box(W,h,DD,f%2?mix(c2,'white',.18):c2,{y,ao:f?.94:.86}); face(b,W,h,DD,y,c,c2,has[i+''+f],f,i===1&&!f);

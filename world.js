@@ -1,7 +1,7 @@
 // Stead: the place itself. Land, light, sky, mountains, camera and drawing.
 import * as T from './three.module.min.js';
 import { baby, objGeo, cropGeo, flowerOf, grassTuft, beast, person, crownGeo, butterfly, itemGeo, scaffold, rng } from './models.js';
-import { houseX,topOf,roomGeo,windowsOf } from './rooms.js';
+import { houseX,topOf,famSign,roomGeo,windowsOf } from './rooms.js';
 import { THINGS,NX,NZ,PS,HALF,WL,RIVER,riverX,river,px,pz,parcelOf } from './data.js';
 export { HALF,parcelOf };
 
@@ -216,8 +216,8 @@ function drawMovers(){ for(const b of movers.values()) b.begin(); glow.begin(); 
     if(o.k==='kiln') em.push([x,y+2.05,z,o.q&&o.q.length?1.3:.4]); if(o.k==='forge'){ const [ax,az]=at(-.45,-.15); em.push([ax,y+2.35,az,o.q&&o.q.length?1.3:.4]) } if(o.k==='lodge'){ const [ax,az]=at(.85,-.3); em.push([ax,y+2.7,az,.8]) } if(o.k==='tearoom'){ const [ax,az]=at(-.95,-.3); em.push([ax,y+2.35,az,.6]) }
     if(o.k==='cascade') for(let i=0;i<7;i++){ const t=(nowT*.55+i/7)%1; mover('foam',()=>objGeo('foam')).push(place(x+((i*.61)%1-.5)*2.3,WL+.03,z+.42+t*1.2,i,(.6+t*.5)*(1-t*t))) }
     if(o.k==='firepit'){ const f=1+.14*Math.sin(nowT*9+x)+.08*Math.sin(nowT*17); mover('f',()=>objGeo('flame')).push(place(x,y+.05,z,nowT*.6,1.35,0,0,f*1.4)); em.push([x,y+.6,z,.6]) }
-    if(o.k==='cottage'){ const [ax,az]=at(.75+houseX(o.v),-.35); em.push([ax,y+(o.v?topOf(o.v)+.55:2.6)+.055*((o.lv||1)-1)*2,az,1]) } if(o.k==='bakehouse'){ const [ax,az]=at(.5,-.2); em.push([ax,y+2.25,az,o.q&&o.q.length?1.2:.7]) } if(o.k==='tub'){ em.push([x,y+.6,z,.8]) } if(o.k==='yurt'){ const [ax,az]=at(-.5,-.4); em.push([ax,y+1.75,az,.6]) }
-    if(U.uNight.value>.05){ if(d.light) glow.push(place(x,y+.06,z,0,o.k==='floatlight'?1.5:o.k==='tent'?2.6:o.k==='lantern'?2.1:2.7)); else if(o.k==='cottage'||d.beds||d.shop||o.k==='barn'||o.k==='storehouse'||(d.mark&&o.st>2&&o.k!=='reservoir')||(o.lv>2&&d.up!=='bed')){ const [ax,az]=at(o.k==='cottage'?houseX(o.v):0,d.d/2+.1); glow.push(place(ax,ground(ax,az)+.06,az,0,2.1)) } } }
+    if(o.k==='cottage'){ const [ax,az]=at(.75+houseX(o.v),-.35); em.push([ax,y+(o.v?topOf(o.v)+.55:2.6)+.055*((o.lv||1)-1)*2,az,1]) } if(o.k==='family'){ const [ax,az]=at(-.25,-.35); em.push([ax,y+topOf(famSign(o.lv||1))+.5+.055*((o.lv||1)-1)*2,az,.8]) } if(o.k==='bakehouse'){ const [ax,az]=at(.5,-.2); em.push([ax,y+2.25,az,o.q&&o.q.length?1.2:.7]) } if(o.k==='tub'){ em.push([x,y+.6,z,.8]) } if(o.k==='yurt'){ const [ax,az]=at(-.5,-.4); em.push([ax,y+1.75,az,.6]) }
+    if(U.uNight.value>.05){ if(d.light) glow.push(place(x,y+.06,z,0,o.k==='floatlight'?1.5:o.k==='tent'?2.6:o.k==='lantern'?2.1:2.7)); else if(o.k==='cottage'||d.fam||d.beds||d.shop||o.k==='barn'||o.k==='storehouse'||(d.mark&&o.st>2&&o.k!=='reservoir')||(o.lv>2&&d.up!=='bed')){ const [ax,az]=at(o.k==='cottage'?houseX(o.v):d.fam?-1:0,d.d/2+.1); glow.push(place(ax,ground(ax,az)+.06,az,0,2.1)) } } }
   for(const b of movers.values()) b.end(); glow.end();
   let i=0; for(const [x,y,z,k] of em){ for(let j=0;j<5&&i<48;j++){ const t=((nowT*.22+j/5+hash1(x+z))%1); smoke.setMatrixAt(i++,place(x+t*.7+Math.sin(t*6+x)*.08,y+t*1.5*k,z+Math.sin(t*4+j)*.1,j,(.25+t*1.35)*k*(t>.8?(1-t)*5:1))) } } smoke.count=i; smoke.instanceMatrix.needsUpdate=true;
 }

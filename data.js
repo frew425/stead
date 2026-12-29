@@ -8,15 +8,17 @@ export const px=p=>p<25?p%5:p<30?5:6, pz=p=>p<25?p/5|0:p<30?p-25:p-30, parcelAt=
 export const parcelOf=(x,z)=>x<0||z<0||x>=NX||z>=NZ?-1:parcelAt(Math.floor(x/PS),Math.floor(z/PS));
 export const riverX=z=>30.4+1.5*Math.sin(z*.085)+.7*Math.sin(z*.23), RIVER=1.5, WL=-.42;            // middle of the river, half its width, water level
 export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HALF+.5))<RIVER;     // is this tile water?
-export const VERSION=5;                                                                             // raise when a save holds things an older game would not understand
+export const VERSION=6;                                                                             // raise when a save holds things an older game would not understand
 
 // ---- shown once after an update
-export const NEWS = { id:'family', t:'A home and a family', l:'Two big things are new: you can go inside your house, and you can fill it with a family of your own.', go:'Begin', f:[
-  ['room:kitchen:2:grass','Go inside your house','Tap your cottage, then Go inside. Add rooms, make them cozy, and watch the house grow outside too.'],
+export const NEWS = { id:'valley', t:'A home and a family', l:'Two big things are new: you can go inside your house, and you can fill the valley with a family of your own.', t2:'Homes of their own', l2:'Your children can build lives of their own now, and every decision is yours.', go:'Begin', f:[
+  ['room:kitchen:2:grass','Go inside your house','Tap your cottage, then Go inside. Add rooms, and watch the house grow outside too.'],
   ['full:{"skin":"#eab894","hair":"#6b452b","style":"short","dress":"#4f8f8b","hat":"straw","fit":"overalls","chin":"beard"}','Find a partner','Open Family. Visitors come over the hills, you choose one, and there is a wildflower wedding.'],
-  ['baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}','Raise children','Babies become children, then teenagers who help with the work, then grown-ups. Birthdays wait for you.'],
+  ['baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}','Raise children','Babies become children, then teenagers who help, then grown-ups. Birthdays wait for you.'],
+  ['obj:family:turf:linen:2','Homes of their own','When a child is grown, you choose where their house goes. Then come partners, weddings and grandchildren.',1],
+  ['icon:heart','It is always your say','They ask, you decide: who to marry, when a baby comes, what work to do. Say not yet as often as you like.',1],
   ['icon:folk','Helpers are in charge','Helpers now live under Family. Each job has one in charge, and your family works with them.'],
-  ['icon:sit','Everything waits for you','When you close Stead, it all pauses. You come back to exactly the moment you left.']] };
+  ['icon:sit','Everything waits for you','When you close Stead, it all pauses until you come back.']] };
 
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
@@ -99,6 +101,7 @@ export const THINGS = {
   hay:{n:'Hay bales',cat:'animals',w:1,d:1,h:.9,cost:10,lvl:1,cols:[]},
   // buildings
   cottage:{n:'Cottage',cat:'none',w:3,d:3,h:3.1,cost:0,lvl:99,homes:[2,3,4,5,6],up:'cottage',cols:[['Roof',roofs],['Walls',['linen','white','rose','sky','sage','honey','stone']]]},
+  family:{n:'Family house',cat:'none',w:5,d:3,h:3.4,cost:700,lvl:1,up:'fam',max:4,fam:[0,2,4,6],pw:[0,1,1,2],need:{plank:24,stone:16,glass:6},cols:[['Roof',roofs],['Walls',['linen','white','rose','sky','sage','honey','stone']]],t:'A home of their own.'},
   stall:{n:'Market stall',cat:'none',w:2,d:2,h:2,cost:0,lvl:99,up:'market',cols:[['Awning',cloth]]},
   bakehouse:{n:'Bakehouse',cat:'build',w:2,d:2,h:2.2,cost:140,lvl:2,shop:1,up:'shop',need:{plank:6,stone:4},pw:[0,0,1,2,3],cols:[['Roof',roofs]],t:'Bread, soup, cakes, jam and pies.'},
   wagon:{n:'Painted wagon',cat:'build',w:2,d:2,h:2.3,cost:110,lvl:2,beds:1,need:{plank:6},cols:[['Wagon',cloth],['Roof',['linen','sage','mustard','rose','sky']]],t:'A home for 1 helper.'},
@@ -236,10 +239,11 @@ export const UPNEED={
   power:[{plank:10,stone:8},{plank:16,cloth:5},{iron:14,cloth:8},{iron:22,gear:16}],
   market:[{plank:10,stone:6},{plank:14,brick:10,cloth:5},{brick:20,glass:12,iron:8},{glass:24,cloth:14,lamp:4}],
   cottage:[{plank:14,stone:12},{plank:20,brick:20},{brick:32,glass:18,iron:12},{glass:30,iron:24,gear:14}],
+  fam:[{plank:16,brick:10,cloth:8},{plank:20,brick:16,cloth:10},{brick:22,glass:12,iron:8}],
   beds:[{plank:10,cloth:4},{brick:16,cloth:8},{glass:14,iron:14},{iron:18,gear:12,cloth:12}],
   give:[{plank:3},{plank:4,glass:2}], bed:[{plank:2},{brick:3},{glass:3,iron:1}]
 };
-export const UPCOST={ k:[1.2,4.5,18,70], base:{ bed:22, give:50, cottage:260, market:240 }, time:[40,150,420,1080] };
+export const UPCOST={ k:[1.2,4.5,18,70], base:{ bed:22, give:50, cottage:260, market:240, fam:600 }, time:[40,150,420,1080] };
 export const FROM={ log:'woodlot', stone:'quarry', clay:'claypit', sand:'sandbar', ore:'digs' };
 
 // ---- inside the house. Seen from the front like a dollhouse: three rooms across, three floors up, and a cellar below.
@@ -294,6 +298,7 @@ export const GIFTS={ garden:{n:'a green thumb',t:'Talks to seedlings, and they s
 export const STAGE={ baby:{n:'Baby',t:900,next:'child'}, child:{n:'Child',t:2700,next:'teen'}, teen:{n:'Teenager',t:3600,next:'adult'}, adult:{n:'Grown up'} }, EXPECT=240, DINNER=600;
 // what each birthday is made of, and what a wedding takes. A cake can be any of these.
 export const CAKES=['applecake','honeycake','pie'], PARTY={ child:{blanket:1,milk:4}, teen:{mittens:1,bread:3}, adult:{quilt:1,cider:2} }, WEDDING={wildflower:12,bouquet:2,cider:3}, MEALS=['soup','bread','cheese','pie','scones'];
+export const MAXKIN=40, HOUSEW={wildflower:8,cider:2};                                               // how many can live here at once, and what a child's wedding takes (and a cake)
 export const HEADS=8;                                                                                 // hired helpers: one to lead each job. After that the family grows into the work
 
 // ---- neighbours who send notes. {i} becomes the things they are hoping for.
@@ -324,7 +329,8 @@ export const CHAPTERS=[
   {n:'Something grand',g:[{t:'Finish a landmark',n:'marks',c:1},{t:'Upgrade your cottage to level 4',l:'cottage',c:4},{t:'Have 25 animals',n:'an',c:25},{t:'Open 15 meadows',n:'land',c:15}],r:3000,i:{gear:12,lamp:4}},
   {n:'The whole valley',g:[{t:'Finish all 4 landmarks',n:'marks',c:4},{t:'Upgrade your cottage to level 5',l:'cottage',c:5},{t:'Hold a fair',s:'fair',c:1},{t:'Open 25 meadows',n:'land',c:25}],r:10000,i:{lamp:10}},
   {n:'A bigger home',g:[{t:'Add 3 rooms to your house',n:'rooms',c:3},{t:'Make your bedroom a room for two',n:'two',c:1},{t:'Make any room lovely',n:'lovely',c:1}],r:2500,i:{cloth:12,glass:12}},
-  {n:'A family of your own',g:[{t:'Find a partner',n:'wed',c:1},{t:'Welcome a baby',n:'kids',c:1},{t:'Celebrate a birthday',s:'birthday',c:1},{t:'Raise a teenager',n:'grown',c:1}],r:4000,i:{cloth:20,glass:12}}
+  {n:'A family of your own',g:[{t:'Find a partner',n:'wed',c:1},{t:'Welcome a baby',n:'kids',c:1},{t:'Celebrate a birthday',s:'birthday',c:1},{t:'Raise a teenager',n:'grown',c:1}],r:4000,i:{cloth:20,glass:12}},
+  {n:'A valley full of family',g:[{t:'Build a home for a grown child',n:'homes',c:1},{t:'Hold a child\'s wedding',n:'couples',c:1},{t:'Welcome a grandchild',n:'grand',c:1},{t:'Have 15 in the family',n:'kin',c:15}],r:9000,i:{lamp:4,gear:10}}
 ];
 // small extra ideas, for ever
 export const LATER = [
