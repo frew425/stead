@@ -286,8 +286,8 @@ export const canHome=p=>!!p&&p.st==='adult'&&!p.sp&&!p.val&&!ownHome(p)&&!S.objs
 export const canMeet=p=>!!p&&p.st==='adult'&&!p.sp&&!p.w&&!p.val&&!!homeFor(p)&&homeFor(p).fam===p.id&&!full();
 export function meet(p,who='any'){ if(!canMeet(p)) return null; const w=who==='any'?pick(['she','he']):who,look=rndLook(w); look.hair=pick(YOUNG); if(look.hat==='crown') look.hat='none'; p.sui={name:nameFor(w),look,gift:pick(Object.keys(GIFTS))}; p.who=who; delete p.hush; edited(); return p.sui }
 export function bless(p){ if(!canMeet(p)||!p.sui) return null; const q={id:S.next++,...p.sui,st:'adult',sp:p.id,home:p.home,job:'any',wed:0}; S.kin.push(q); p.w=q.id; delete p.sui; survey(); xp(30); say('kin',q); return q }
-export function wedChild(p){ const q=wife(p),n=plain()?{}:HOUSEW; if(!q||q.wed||!canParty(n)) return false; pay(n); if(!plain()) spend(cakeFor(),1); q.wed=1; p.askT=240; xp(60); survey(); bump('wedding'); say('kin',q); return true }
-export const babyStop=p=>{ const q=wife(p),o=homeFor(p); return !q||!q.wed||p.val?'wed':p.exp?'on':!o||lvOf(o)<2?'house':o.up?'busy':!cradle(p.home)?'cradle':kidsOf(p).filter(k=>k.home===p.home&&!k.val).length&&freeBeds(p.home)<=0?'bed':full()?'full':'' };
+export function wedChild(p){ const q=wife(p),n=plain()?{}:HOUSEW; if(!p.w||!q||q.wed||!canParty(n)) return false; pay(n); if(!plain()) spend(cakeFor(),1); q.wed=1; p.askT=240; xp(60); survey(); bump('wedding'); say('kin',q); return true }
+export const babyStop=p=>{ const q=wife(p),o=homeFor(p); return !p.w||!q||!q.wed||p.val?'wed':p.exp?'on':!o||lvOf(o)<2?'house':o.up?'busy':!cradle(p.home)?'cradle':kidsOf(p).filter(k=>k.home===p.home&&!k.val).length&&freeBeds(p.home)<=0?'bed':full()?'full':'' };
 export function agree(p,how){ if(babyStop(p)) return false; p.exp={how,l:EXPECT,t:EXPECT}; delete p.wish; delete p.hush; edited(); return true }
 export const notYet=p=>{ p.hush=900; edited() };
 export function toValley(p){ if(!canHome(p)) return false; p.val=1; delete p.hush; survey(); edited(); say('kin',p); return true }
