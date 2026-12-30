@@ -201,7 +201,7 @@ export const WILD={
   raven:{n:'Raven',g:'air',w:5,coat:'x',t:'Remembers every kind face. He will remember yours.'}, kingfisher:{n:'Kingfisher',g:'air',w:4,coat:'x',t:'One blue flash and he is gone. Unless there are cuddles.'}, bat:{n:'Little brown bat',g:'air',w:6,when:'night',hover:1,coat:'#7a5a48',t:'Hears your smile before she sees it.'}, owl:{n:'Owl',g:'air',w:2.5,when:'night',coat:'#a8835c',t:'Asks who, and really does want to know.'}, eagle:{n:'Eagle',g:'air',w:0.8,coat:'#5e4634',t:'Can see your cottage from the next valley. She checks on it.'}
 };
 export const WILDG=[['land','Land'],['water','Water'],['air','Air']];
-export const CATS = [['garden','Garden'],['animals','Animals'],['works','Materials'],['build','Buildings'],['power','Water and power'],['land','New land'],['marks','Landmarks'],['nature','Nature'],['cozy','Cozy'],['river','River'],['paths','Paths and fences']];
+export const CATS = [['garden','Garden'],['animals','Animals'],['works','Materials'],['build','Buildings'],['power','Water and power'],['land','Land'],['marks','Landmarks'],['nature','Nature'],['cozy','Cozy'],['river','River'],['paths','Paths and fences']];
 
 // ---- the land: 5 x 5 meadows, 10 tiles each. You begin in the middle one.
 export const LAND = [
