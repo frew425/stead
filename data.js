@@ -11,12 +11,13 @@ export const river=(x,z)=>x>=0&&z>=0&&x<NX&&z<NZ&&Math.abs(x-HALF+.5-riverX(z-HA
 export const VERSION=6;                                                                             // raise when a save holds things an older game would not understand
 
 // ---- shown once after an update
-export const NEWS = { id:'valley', t:'A home and a family', l:'Your house and your homestead can both fill up now.', t2:'Homes of their own', l2:'Your children can build lives of their own now, and every decision is yours.', go:'Show me around', tour:['house','partner','children','homes','say','helpers','pause'], tour2:['homes','say'], f:[
+export const NEWS = { id:'saving', t:'A home and a family', l:'Your house and your homestead can both fill up now.', t2:'Save things up', l2:'Your helpers now leave alone whatever you ask them to.', go:'Show me around', go2:'Show me how', tour:['house','partner','children','homes','say','helpers','pause'], tour2:['save'], f:[
   ['room:kitchen:2:grass','Go inside your house','Tap your cottage, then Go inside, to add rooms and watch it grow.'],
   ['baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}','Start a family','Open Family to find a partner, raise children and build them homes. Your helpers are in there too.'],
   ['icon:heart','Everything waits for you','Nothing big happens without your say, and it all pauses when you close Stead.']], f2:[
-  ['obj:family:turf:linen:2','Homes of their own','When a child is grown, you choose where their house goes. Then come partners, weddings and grandchildren.'],
-  ['icon:heart','It is always your say','They ask, you decide. Say not yet as often as you like.']] };
+  ['item:milk','Save milk, or anything else','Tap it in your basket and choose how many to save. Helpers never use or sell those.'],
+  ['icon:folk','What helpers leave alone','In Jobs and helpers, choose what each one does first, and what they leave alone.'],
+  ['baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}','Longer to enjoy it','Expecting a baby now takes about 14 hours of play, and children grow up more slowly. A baby already on the way keeps their place.']] };
 
 export const PAL = {
   linen:'#efe6d2', white:'#f7f5ee', heather:'#9a78b5', rose:'#d98aa0', clay:'#c4694a', mustard:'#dba53c',
@@ -274,7 +275,8 @@ export const GUIDE={
   children:{p:'baby:{"skin":"#eab894","hair":"#6b452b","dress":"#dba53c"}',n:'Children and birthdays',t:'Raise children',l:'A nursery makes room for a baby. Babies become children, then teenagers who help, then grown-ups. Each birthday waits until you are ready to celebrate.',go:['Open Family','family']},
   homes:{p:'obj:family:turf:linen:3',n:'Homes of their own',t:'Homes of their own',l:'When a child is grown, you choose where to build their house. With a home they can marry, and from level 2 there is room for children of their own.',go:['Open Family','family']},
   say:{p:'icon:heart',n:'Your decisions',t:'It is always your say',l:'A red dot on Family means someone has a question. Who to marry, when a baby comes, what work to do: they ask, and you decide. Not yet is always a fine answer.',go:['Open Family','family']},
-  helpers:{p:'full:{"skin":"#cf9468","hair":"#3b2a22","style":"bun","dress":"#8fa981","hat":"scarf","fit":"gown","chin":"bare"}',n:'Helpers and jobs',t:'Helpers are in charge',l:'Helpers now live under Family, in Jobs and helpers. One person leads each job and decides what comes first. Your family works alongside them.',go:['See the jobs','helpers']},
+  save:{p:'item:milk',n:'Saving things up',t:'Save what you need',l:'Open your basket, tap something, and choose how many to save. Helpers leave those alone, and bring in more if you are short. You can still use or sell them yourself.',go:['Open my basket','basket']},
+  helpers:{p:'full:{"skin":"#cf9468","hair":"#3b2a22","style":"bun","dress":"#8fa981","hat":"scarf","fit":"gown","chin":"bare"}',n:'Helpers and jobs',t:'Helpers are in charge',l:'Helpers now live under Family, in Jobs and helpers. One person leads each job. You can choose what they do first, and what they leave alone. Your family works alongside them.',go:['See the jobs','helpers']},
   pause:{p:'icon:sit',n:'When you are away',t:'Everything waits for you',l:'When you close Stead, it all pauses. You come back to exactly the moment you left, so there is nothing to miss and nothing to catch up on.'},
   power:{p:'obj:windmill:thatch:clay:1',n:'Power',t:'How power works',l:'Water wheels, windmills and watermills make power. Bigger buildings use it. If you run short, things only slow down, and nothing ever stops. To get more, build or upgrade one of the three.',go:['See what makes power','power']},
   water:{p:'obj:well:clay::1',n:'Water',t:'How water works',l:'At first you carry water from the spring. Rain barrels, wells and river pumps bring it in by themselves. If it runs low, things grow a little slower.',go:['Open water and power','flow']},
@@ -307,7 +309,9 @@ export const LOOK_NAME = { overalls:'Trousers', gown:'Dress', beard:'Beard', bar
 // ---- family. Partners always come from over the hills, never from the homestead. Only grown-ups marry. Nobody ever dies, leaves or falls out.
 export const NAMES={ she:['Ailsa','Bryony','Clover','Della','Effie','Flora','Greta','Hazel','Iris','Juniper','Lark','Mabel','Nell','Opal','Posy','Romy','Saskia','Thea','Willa','Yarrow'], he:['Alder','Beck','Corwin','Dashiell','Emrys','Finlay','Gideon','Hamish','Idris','Jasper','Kit','Lachlan','Magnus','Nico','Oren','Perrin','Quill','Ruadhan','Silas','Tobias'] };
 export const GIFTS={ garden:{n:'a green thumb',t:'Talks to seedlings, and they seem to listen.'}, animals:{n:'a way with animals',t:'Has never once been pecked.'}, crew:{n:'strong arms',t:'Carries two logs and whistles.'}, maker:{n:'clever hands',t:'Can mend anything with a bit of string.'}, market:{n:'a friendly word',t:'Knows everyone at the market by name.'}, forage:{n:'sharp eyes',t:'Finds mushrooms where nobody else looks.'} };
-export const STAGE={ baby:{n:'Baby',t:900,next:'child'}, child:{n:'Child',t:2700,next:'teen'}, teen:{n:'Teenager',t:3600,next:'adult'}, adult:{n:'Grown up'} }, EXPECT=240, DINNER=600;
+export const STAGE={ baby:{n:'Baby',t:4*3600,next:'child'}, child:{n:'Child',t:6*3600,next:'teen'}, teen:{n:'Teenager',t:6*3600,next:'adult'}, adult:{n:'Grown up'} }, EXPECT=14*3600, DINNER=3600; // hours of play, since everything waits while the game is closed
+// how big the baby is by now, week by week
+export const WEEKS=[[1,'a poppy seed'],[5,'an apple pip'],[7,'a blueberry'],[9,'a cherry'],[11,'a fig'],[13,'a peach'],[16,'an apple'],[19,'a potato'],[22,'an ear of corn'],[25,'a cauliflower'],[28,'a cabbage'],[32,'a winter squash'],[36,'a honeydew melon'],[39,'a small pumpkin']];
 // what each birthday is made of, and what a wedding takes. A cake can be any of these.
 export const CAKES=['applecake','honeycake','pie'], PARTY={ child:{blanket:1,milk:4}, teen:{mittens:1,bread:3}, adult:{quilt:1,cider:2} }, WEDDING={wildflower:12,bouquet:2,cider:3}, MEALS=['soup','bread','cheese','pie','scones'];
 export const MAXKIN=40, HOUSEW={wildflower:8,cider:2};                                               // how many can live here at once, and what a child's wedding takes (and a cake)
